@@ -8,6 +8,7 @@ public enum Library {
     GSON,
     HELIDON,
     JACKSON,
+    JACKSON2,
     JACKSON_AFTERBURNER,
     JACKSON_BLACKBIRD,
     ORGJSON,
