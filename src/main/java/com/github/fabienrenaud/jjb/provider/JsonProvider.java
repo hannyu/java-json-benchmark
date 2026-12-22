@@ -50,6 +50,8 @@ public interface JsonProvider<T> {
 
     ObjectMapper jackson();
 
+    com.fasterxml.jackson.databind.ObjectMapper jackson2();
+
     ObjectMapper jacksonAfterburner();
 
     ObjectMapper jacksonBlackbird();
