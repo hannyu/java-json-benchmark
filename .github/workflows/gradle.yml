@@ -4,6 +4,7 @@
 name: Java CI
 
 on:
+  workflow_dispatch:
   push:
     branches: [ master, refactor/sjf4j-provider-integration ]
   pull_request:
