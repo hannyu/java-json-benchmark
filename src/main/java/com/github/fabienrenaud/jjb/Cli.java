@@ -101,7 +101,9 @@ public final class Cli {
                 .threads(threads);
 //                .addProfiler(StackProfiler.class);
 
-            if (gcProfiler) b.addProfiler(GCProfiler.class);\n\n            List<String> includes = includes();
+            if (gcProfiler) b.addProfiler(GCProfiler.class);
+
+            List<String> includes = includes();
             if (includes.isEmpty()) {
                 exit("No tests to run. Check 'info' to see what you can do.");
             }
