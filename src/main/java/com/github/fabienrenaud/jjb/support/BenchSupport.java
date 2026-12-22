@@ -44,7 +44,11 @@ public enum BenchSupport {
         new Libapi(Library.SJF4J_SIMPLE, Api.DATABIND),
         new Libapi(Library.SJF4J_FASTJSON2, Api.DATABIND),
         new Libapi(Library.SJF4J_JACKSON2, Api.DATABIND),
+        new Libapi(Library.SJF4J_JACKSON2_PORTABLE, Api.DATABIND),
+        new Libapi(Library.SJF4J_JACKSON2_RUNTIME, Api.DATABIND),
         new Libapi(Library.SJF4J_JACKSON3, Api.DATABIND),
+        new Libapi(Library.SJF4J_JACKSON3_PORTABLE, Api.DATABIND),
+        new Libapi(Library.SJF4J_JACKSON3_RUNTIME, Api.DATABIND),
         new Libapi(Library.SJF4J_GSON, Api.DATABIND)
     ),
     CLIENTS(
@@ -80,7 +84,12 @@ public enum BenchSupport {
             new Libapi(Library.DJOMO, Api.DATABIND),
             new Libapi(Library.SJF4J_SIMPLE, Api.DATABIND),
             new Libapi(Library.SJF4J_FASTJSON2, Api.DATABIND),
+            new Libapi(Library.SJF4J_JACKSON2, Api.DATABIND),
+            new Libapi(Library.SJF4J_JACKSON2_PORTABLE, Api.DATABIND),
+            new Libapi(Library.SJF4J_JACKSON2_RUNTIME, Api.DATABIND),
             new Libapi(Library.SJF4J_JACKSON3, Api.DATABIND),
+            new Libapi(Library.SJF4J_JACKSON3_PORTABLE, Api.DATABIND),
+            new Libapi(Library.SJF4J_JACKSON3_RUNTIME, Api.DATABIND),
             new Libapi(Library.SJF4J_GSON, Api.DATABIND)
     );
 
