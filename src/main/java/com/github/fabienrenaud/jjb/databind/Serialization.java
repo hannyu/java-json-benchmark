@@ -237,11 +237,45 @@ public class Serialization extends JsonBench {
 
     @Benchmark
     @Override
+    public Object sjf4j_jackson2_portable() {
+        ByteArrayOutputStream out = JsonUtils.byteArrayOutputStream();
+        JSON_SOURCE().provider().sjf4jJackson2Portable().write(JSON_SOURCE().nextPojo(), out);
+        return out;
+    }
+
+    @Benchmark
+    @Override
+    public Object sjf4j_jackson2_runtime() {
+        ByteArrayOutputStream out = JsonUtils.byteArrayOutputStream();
+        JSON_SOURCE().provider().sjf4jJackson2Runtime().writeNode(out, JSON_SOURCE().nextPojo());
+        return out;
+    }
+
+
+    @Benchmark
+    @Override
     public Object sjf4j_jackson3() throws Exception {
         ByteArrayOutputStream out = JsonUtils.byteArrayOutputStream();
         JSON_SOURCE().provider().sjf4jJackson3().write(JSON_SOURCE().nextPojo(), out);
         return out;
     }
+
+    @Benchmark
+    @Override
+    public Object sjf4j_jackson3_portable() {
+        ByteArrayOutputStream out = JsonUtils.byteArrayOutputStream();
+        JSON_SOURCE().provider().sjf4jJackson3Portable().write(JSON_SOURCE().nextPojo(), out);
+        return out;
+    }
+
+    @Benchmark
+    @Override
+    public Object sjf4j_jackson3_runtime() {
+        ByteArrayOutputStream out = JsonUtils.byteArrayOutputStream();
+        JSON_SOURCE().provider().sjf4jJackson3Runtime().writeNode(out, JSON_SOURCE().nextPojo());
+        return out;
+    }
+
 
     @Benchmark
     @Override
