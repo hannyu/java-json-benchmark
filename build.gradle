@@ -82,6 +82,7 @@ dependencies {
     // Jackson
     implementation "tools.jackson.core:jackson-databind:${jacksonVersion}"
     implementation "com.fasterxml.jackson.core:jackson-databind:${jackson2Version}"
+    implementation "com.fasterxml.jackson.datatype:jackson-datatype-jsr310:${jackson2Version}"
     implementation "tools.jackson.module:jackson-module-afterburner:${jacksonVersion}"
     implementation "tools.jackson.module:jackson-module-blackbird:${jacksonVersion}"
     // avaje-jsonb-jackson and logansquare are built on Jackson 2's jackson-core (com.fasterxml.jackson)
