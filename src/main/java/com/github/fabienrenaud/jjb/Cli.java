@@ -153,7 +153,7 @@ public final class Cli {
                 if (libs.contains(la.lib())) {
                     for (Api a : la.api()) {
                         if (lApis.isEmpty() || lApis.contains(a)) {
-                            includes.add(".*\\." + a + "\\." + mode + "\\." + la.lib() + ".*");
+                            includes.add(".*\\." + a + "\\." + mode + "\\." + la.lib() + "$");
                         }
                     }
                 }
