@@ -62,7 +62,9 @@ public class UsersJsonProvider implements JsonProvider<Users> {
             JsonUtils.JAKARTA_JSON_PROVIDER.createReaderFactory(null);
     // Jackson 3 sorts properties alphabetically by default. The payloads are generated with jackson(), so keep
     // Jackson 2's order; otherwise every SEED would generate differently ordered payloads.
-    private final com.fasterxml.jackson.databind.ObjectMapper jackson2 = new com.fasterxml.jackson.databind.ObjectMapper();
+    private final com.fasterxml.jackson.databind.ObjectMapper jackson2 = new com.fasterxml.jackson.databind.ObjectMapper()
+            .registerModule(new com.fasterxml.jackson.datatype.jsr310.JavaTimeModule())
+            .disable(com.fasterxml.jackson.databind.SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
 
     private final ObjectMapper jackson = JsonMapper.builder()
             .disable(MapperFeature.SORT_PROPERTIES_ALPHABETICALLY)
