@@ -25,17 +25,23 @@ jobs:
         distribution: 'temurin'
         java-version: '25'
         cache: 'gradle'
-    - name: Quick serialization benchmark with JFR (JDK 25)
+    - name: Build benchmark
+      run: chmod +x run && ./gradlew clean build shadowJar
+
+    - name: Profile Jackson Native and SJF4J Compiled (JDK 25)
       env:
         SEED: 3
-        JVM_OPTIONS: "-server -Xms2g -Xmx2g --add-opens=java.base/java.time=ALL-UNNAMED --add-modules=jdk.incubator.vector -XX:StartFlightRecording=filename=${{ runner.temp }}/serialization.jfr,settings=profile,dumponexit=true,maxsize=256m"
-      run: chmod +x run && ./run -f 1 -m 1 -t 1 -i 5 -wi 5 ser --libs jackson,sjf4j_jackson2,sjf4j_jackson3 --apis databind --size 10
+        SHADOW: "1"
+      run: |
+        JVM_OPTIONS="-server -Xms2g -Xmx2g --add-opens=java.base/java.time=ALL-UNNAMED --add-modules=jdk.incubator.vector -XX:StartFlightRecording=filename=${{ runner.temp }}/jackson-native.jfr,settings=profile,dumponexit=true,maxsize=256m" ./run -f 1 -m 1 -t 1 -i 5 -wi 5 ser --libs jackson --apis databind --size 10
+        JVM_OPTIONS="-server -Xms2g -Xmx2g --add-opens=java.base/java.time=ALL-UNNAMED --add-modules=jdk.incubator.vector -XX:StartFlightRecording=filename=${{ runner.temp }}/sjf4j-jackson2-compiled.jfr,settings=profile,dumponexit=true,maxsize=256m" ./run -f 1 -m 1 -t 1 -i 5 -wi 5 ser --libs sjf4j_jackson2 --apis databind --size 10
+        JVM_OPTIONS="-server -Xms2g -Xmx2g --add-opens=java.base/java.time=ALL-UNNAMED --add-modules=jdk.incubator.vector -XX:StartFlightRecording=filename=${{ runner.temp }}/sjf4j-jackson3-compiled.jfr,settings=profile,dumponexit=true,maxsize=256m" ./run -f 1 -m 1 -t 1 -i 5 -wi 5 ser --libs sjf4j_jackson3 --apis databind --size 10
 
-    - name: Upload JFR recording
+    - name: Upload JFR recordings
       if: always()
       uses: actions/upload-artifact@v4
       with:
         name: serialization-jfr
-        path: ${{ runner.temp }}/serialization.jfr
+        path: ${{ runner.temp }}/*.jfr
         if-no-files-found: warn
         retention-days: 7
