@@ -46,8 +46,6 @@ public class UsersJsonProvider implements JsonProvider<Users> {
     private final UsersJackson3Binder jackson3Binder = CompiledInstances.create(UsersJackson3Binder.class);
     private final UsersFastjson2Binder fastjson2Binder = CompiledInstances.create(UsersFastjson2Binder.class);
     private final UsersGsonBinder gsonBinder = CompiledInstances.create(UsersGsonBinder.class);
-    private final Sjf4jProvider<Users> sjf4j =
-            new Sjf4jProvider<>(simpleBinder, jackson3Binder, fastjson2Binder, gsonBinder);
 
     private final Gson gson = new Gson();
     private final jakarta.json.stream.JsonGeneratorFactory jakartaJsonFactory =
@@ -106,7 +104,24 @@ public class UsersJsonProvider implements JsonProvider<Users> {
     }
 
     @Override
-    public Sjf4jProvider<Users> sjf4j() { return sjf4j; }
+    public ByteArrayBinder<Users> sjf4jSimple() {
+        return simpleBinder;
+    }
+
+    @Override
+    public ByteArrayBinder<Users> sjf4jJackson3() {
+        return jackson3Binder;
+    }
+
+    @Override
+    public ByteArrayBinder<Users> sjf4jFastjson2() {
+        return fastjson2Binder;
+    }
+
+    @Override
+    public ReaderBinder<Users> sjf4jGson() {
+        return gsonBinder;
+    }
 
     @Override
     public Gson gson() {
@@ -250,42 +265,34 @@ public class UsersJsonProvider implements JsonProvider<Users> {
 
 
     @CompiledBinder(backend = Backend.SIMPLE)
-    public interface UsersSimpleBinder extends Sjf4jProvider.StreamBinder<Users> {
+    public interface UsersSimpleBinder extends JsonProvider.ByteArrayBinder<Users> {
         @Read
-        @Override
         Users read(byte[] bytes) throws IOException;
         @Write
-        @Override
         void write(Users value, OutputStream output) throws IOException;
     }
 
     @CompiledBinder(backend = Backend.JACKSON3)
-    public interface UsersJackson3Binder extends Sjf4jProvider.StreamBinder<Users> {
+    public interface UsersJackson3Binder extends JsonProvider.ByteArrayBinder<Users> {
         @Read
-        @Override
         Users read(byte[] bytes) throws IOException;
         @Write
-        @Override
         void write(Users value, OutputStream output) throws IOException;
     }
 
     @CompiledBinder(backend = Backend.FASTJSON2)
-    public interface UsersFastjson2Binder extends Sjf4jProvider.StreamBinder<Users> {
+    public interface UsersFastjson2Binder extends JsonProvider.ByteArrayBinder<Users> {
         @Read
-        @Override
         Users read(byte[] bytes) throws IOException;
         @Write
-        @Override
         void write(Users value, OutputStream output) throws IOException;
     }
 
     @CompiledBinder(backend = Backend.GSON)
-    public interface UsersGsonBinder extends Sjf4jProvider.ReaderBinder<Users> {
+    public interface UsersGsonBinder extends JsonProvider.ReaderBinder<Users> {
         @Read
-        @Override
         Users read(Reader input) throws IOException;
         @Write
-        @Override
         String write(Users value) throws IOException;
     }
 
