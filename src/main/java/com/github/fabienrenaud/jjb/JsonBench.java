@@ -165,6 +165,8 @@ public abstract class JsonBench {
         return null;
     }
 
+    public Object sjf4j_jackson2() throws Exception { return null; }
+
     public Object sjf4j_jackson3() throws Exception {
         return null;
     }
