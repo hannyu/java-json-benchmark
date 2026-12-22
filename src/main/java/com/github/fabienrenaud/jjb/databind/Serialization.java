@@ -229,6 +229,14 @@ public class Serialization extends JsonBench {
 
     @Benchmark
     @Override
+    public Object sjf4j_jackson2() throws Exception {
+        ByteArrayOutputStream out = JsonUtils.byteArrayOutputStream();
+        JSON_SOURCE().provider().sjf4jJackson2().write(JSON_SOURCE().nextPojo(), out);
+        return out;
+    }
+
+    @Benchmark
+    @Override
     public Object sjf4j_jackson3() throws Exception {
         ByteArrayOutputStream out = JsonUtils.byteArrayOutputStream();
         JSON_SOURCE().provider().sjf4jJackson3().write(JSON_SOURCE().nextPojo(), out);
