@@ -28,27 +28,6 @@ jobs:
     - name: Build benchmark
       run: chmod +x run && ./gradlew clean build shadowJar
 
-    - name: Baseline serialization (no profiler, pooled output)
-      env:
-        SEED: 3
-        SHADOW: "1"
-      run: |
-        ./run -f 3 -m 3 -t 1 -i 5 -wi 5 -w 10 ser --libs jackson,jackson2,sjf4j_jackson2,sjf4j_jackson3 --apis databind --size 10
-
-    - name: Fresh output buffer comparison (no profiler)
-      env:
-        SEED: 3
-        SHADOW: "1"
-      run: |
-        ./run -f 3 -m 3 -t 1 -i 5 -wi 5 -w 10 ser --libs jackson_fresh,jackson2_fresh,sjf4j_jackson2_fresh,sjf4j_jackson3_fresh --apis databind --size 10
-
-    - name: Allocation comparison (GC profiler)
-      env:
-        SEED: 3
-        SHADOW: "1"
-      run: |
-        ./run -f 3 -m 3 -t 1 -i 5 -wi 5 -w 10 --gc ser --libs jackson,jackson2,sjf4j_jackson2,sjf4j_jackson3 --apis databind --size 10
-
     - name: Profile Jackson 2/3 Native and Compiled at 1K, 10K and 100K (JDK 25)
       env:
         SEED: 3
@@ -62,9 +41,9 @@ jobs:
           local size="$2"
           local label="$3"
           echo "===== JFR: ${label}, ${size} KB ====="
-          JVM_OPTIONS="${JVM_BASE}" ./run -f 1 -m 1 -t 1 -i 5 -wi 5 -w 3 ser \
-            --libs "${lib}" --apis databind --size "${size}" \
-            --jvm-args-append "-XX:StartFlightRecording=filename=${{ runner.temp }}/${label}-${size}k.jfr,settings=profile,dumponexit=true,maxsize=256m"
+          JVM_OPTIONS="${JVM_BASE}" ./run -f 1 -m 1 -t 1 -i 5 -wi 5 -w 3 \
+            --jvm-args-append "-XX:StartFlightRecording=filename=${{ runner.temp }}/${label}-${size}k.jfr,settings=profile,dumponexit=true,maxsize=256m" \
+            ser --libs "${lib}" --apis databind --size "${size}"
         }
 
         for size in 1 10 100; do
@@ -80,5 +59,5 @@ jobs:
       with:
         name: serialization-jfr
         path: ${{ runner.temp }}/*.jfr
-        if-no-files-found: warn
+        if-no-files-found: error
         retention-days: 7
