@@ -43,6 +43,7 @@ import us.hebi.quickbuf.ProtoMessage;
 public class UsersJsonProvider implements JsonProvider<Users> {
 
     private final UsersSimpleBinder simpleBinder = CompiledInstances.create(UsersSimpleBinder.class);
+    private final UsersJackson2Binder jackson2Binder = CompiledInstances.create(UsersJackson2Binder.class);
     private final UsersJackson3Binder jackson3Binder = CompiledInstances.create(UsersJackson3Binder.class);
     private final UsersFastjson2Binder fastjson2Binder = CompiledInstances.create(UsersFastjson2Binder.class);
     private final UsersGsonBinder gsonBinder = CompiledInstances.create(UsersGsonBinder.class);
@@ -106,6 +107,11 @@ public class UsersJsonProvider implements JsonProvider<Users> {
     @Override
     public ByteArrayBinder<Users> sjf4jSimple() {
         return simpleBinder;
+    }
+
+    @Override
+    public ByteArrayBinder<Users> sjf4jJackson2() {
+        return jackson2Binder;
     }
 
     @Override
@@ -268,6 +274,14 @@ public class UsersJsonProvider implements JsonProvider<Users> {
 
     @CompiledBinder(backend = Backend.SIMPLE)
     public interface UsersSimpleBinder extends JsonProvider.ByteArrayBinder<Users> {
+        @Read
+        Users read(byte[] bytes) throws IOException;
+        @Write
+        void write(Users value, OutputStream output) throws IOException;
+    }
+
+    @CompiledBinder(backend = Backend.JACKSON2)
+    public interface UsersJackson2Binder extends JsonProvider.ByteArrayBinder<Users> {
         @Read
         Users read(byte[] bytes) throws IOException;
         @Write
