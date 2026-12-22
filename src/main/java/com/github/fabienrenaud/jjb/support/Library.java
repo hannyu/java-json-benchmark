@@ -41,6 +41,7 @@ public enum Library {
     DJOMO,
     SJF4J_SIMPLE,
     SJF4J_FASTJSON2,
+    SJF4J_JACKSON2,
     SJF4J_JACKSON3,
     SJF4J_GSON;
 
