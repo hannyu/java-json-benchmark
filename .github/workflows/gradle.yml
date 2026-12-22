@@ -28,14 +28,14 @@ jobs:
     - name: Quick serialization benchmark with JFR (JDK 25)
       env:
         SEED: 3
-        JVM_OPTIONS: "-server -Xms2g -Xmx2g --add-opens=java.base/java.time=ALL-UNNAMED --add-modules=jdk.incubator.vector -XX:StartFlightRecording=filename=build/jfr/serialization.jfr,settings=profile,dumponexit=true,maxsize=256m"
-      run: mkdir -p build/jfr && chmod +x run && ./run -f 1 -m 1 -t 1 -i 5 -wi 5 ser --libs jackson,sjf4j_jackson2,sjf4j_jackson3 --apis databind --size 10
+        JVM_OPTIONS: "-server -Xms2g -Xmx2g --add-opens=java.base/java.time=ALL-UNNAMED --add-modules=jdk.incubator.vector -XX:StartFlightRecording=filename=${{ runner.temp }}/serialization.jfr,settings=profile,dumponexit=true,maxsize=256m"
+      run: chmod +x run && ./run -f 1 -m 1 -t 1 -i 5 -wi 5 ser --libs jackson,sjf4j_jackson2,sjf4j_jackson3 --apis databind --size 10
 
     - name: Upload JFR recording
       if: always()
       uses: actions/upload-artifact@v4
       with:
         name: serialization-jfr
-        path: build/jfr/serialization.jfr
+        path: ${{ runner.temp }}/serialization.jfr
         if-no-files-found: warn
         retention-days: 7
