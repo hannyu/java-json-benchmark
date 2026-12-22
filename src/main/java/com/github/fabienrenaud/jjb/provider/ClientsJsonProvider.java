@@ -60,6 +60,7 @@ import java.util.UUID;
 public class ClientsJsonProvider implements JsonProvider<Clients> {
 
     private final ClientsSimpleBinder simpleBinder = CompiledInstances.create(ClientsSimpleBinder.class);
+    private final ClientsJackson2Binder jackson2Binder = CompiledInstances.create(ClientsJackson2Binder.class);
     private final ClientsJackson3Binder jackson3Binder = CompiledInstances.create(ClientsJackson3Binder.class);
     private final ClientsFastjson2Binder fastjson2Binder = CompiledInstances.create(ClientsFastjson2Binder.class);
     private final ClientsGsonBinder gsonBinder = CompiledInstances.create(ClientsGsonBinder.class);
@@ -203,6 +204,11 @@ public class ClientsJsonProvider implements JsonProvider<Clients> {
     @Override
     public ByteArrayBinder<Clients> sjf4jSimple() {
         return simpleBinder;
+    }
+
+    @Override
+    public ByteArrayBinder<Clients> sjf4jJackson2() {
+        return jackson2Binder;
     }
 
     @Override
@@ -379,6 +385,14 @@ public class ClientsJsonProvider implements JsonProvider<Clients> {
 
     @CompiledBinder(backend = Backend.SIMPLE)
     public interface ClientsSimpleBinder extends JsonProvider.ByteArrayBinder<Clients> {
+        @Read
+        Clients read(byte[] bytes) throws IOException;
+        @Write
+        void write(Clients value, OutputStream output) throws IOException;
+    }
+
+    @CompiledBinder(backend = Backend.JACKSON2)
+    public interface ClientsJackson2Binder extends JsonProvider.ByteArrayBinder<Clients> {
         @Read
         Clients read(byte[] bytes) throws IOException;
         @Write
