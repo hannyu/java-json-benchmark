@@ -17,6 +17,7 @@ import org.openjdk.jmh.runner.options.ChainedOptionsBuilder;
 import org.openjdk.jmh.runner.options.Options;
 import org.openjdk.jmh.runner.options.OptionsBuilder;
 import org.openjdk.jmh.runner.options.TimeValue;
+import org.openjdk.jmh.profile.GCProfiler;
 
 import java.io.File;
 import java.util.*;
@@ -51,6 +52,10 @@ public final class Cli {
         public int forks = 2;
         @Option(type = OptionType.GLOBAL, name = "-wi", description = "JMH: warmup iterations. Defaults to 5.")
         public int warmupIterations = 5;
+        @Option(type = OptionType.GLOBAL, name = "-w", description = "JMH: warmup time per iteration in seconds. Defaults to 10.")
+        public int warmupTime = 10;
+        @Option(type = OptionType.GLOBAL, name = "--gc", description = "Enable JMH GC profiler.")
+        public boolean gcProfiler = false;
         @Option(type = OptionType.GLOBAL, name = "-i", description = "JMH: measurement iterations. Defaults to 10.")
         public int measurementIterations = 10;
         @Option(type = OptionType.GLOBAL, name = "-m", description = "JMH: measurement time in seconds. Defaults to 3.")
@@ -90,12 +95,13 @@ public final class Cli {
             ChainedOptionsBuilder b = new OptionsBuilder()
                 .forks(forks)
                 .warmupIterations(warmupIterations)
+                .warmupTime(new TimeValue(warmupTime, TimeUnit.SECONDS))
                 .measurementIterations(measurementIterations)
                 .measurementTime(new TimeValue(measurementTime, TimeUnit.SECONDS))
                 .threads(threads);
 //                .addProfiler(StackProfiler.class);
 
-            List<String> includes = includes();
+            if (gcProfiler) b.addProfiler(GCProfiler.class);\n\n            List<String> includes = includes();
             if (includes.isEmpty()) {
                 exit("No tests to run. Check 'info' to see what you can do.");
             }
