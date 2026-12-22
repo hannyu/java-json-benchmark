@@ -180,24 +180,24 @@ public class Deserialization extends JsonBench {
     @Benchmark
     @Override
     public Object sjf4j_simple() throws Exception {
-        return JSON_SOURCE().provider().sjf4j().simple().read(JSON_SOURCE().nextByteArray());
+        return JSON_SOURCE().provider().sjf4jSimple().read(JSON_SOURCE().nextByteArray());
     }
 
     @Benchmark
     @Override
     public Object sjf4j_jackson3() throws Exception {
-        return JSON_SOURCE().provider().sjf4j().jackson3().read(JSON_SOURCE().nextByteArray());
+        return JSON_SOURCE().provider().sjf4jJackson3().read(JSON_SOURCE().nextByteArray());
     }
 
     @Benchmark
     @Override
     public Object sjf4j_fastjson2() throws Exception {
-        return JSON_SOURCE().provider().sjf4j().fastjson2().read(JSON_SOURCE().nextByteArray());
+        return JSON_SOURCE().provider().sjf4jFastjson2().read(JSON_SOURCE().nextByteArray());
     }
 
     @Benchmark
     @Override
     public Object sjf4j_gson() throws Exception {
-        return JSON_SOURCE().provider().sjf4j().gson().read(JSON_SOURCE().nextReader());
+        return JSON_SOURCE().provider().sjf4jGson().read(JSON_SOURCE().nextReader());
     }
 }
