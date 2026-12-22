@@ -49,14 +49,30 @@ jobs:
       run: |
         ./run -f 3 -m 3 -t 1 -i 5 -wi 5 -w 10 --gc ser --libs jackson,jackson2,sjf4j_jackson2,sjf4j_jackson3 --apis databind --size 10
 
-    - name: Profile Jackson Native and SJF4J Compiled (JDK 25)
+    - name: Profile Jackson 2/3 Native and Compiled at 1K, 10K and 100K (JDK 25)
       env:
         SEED: 3
         SHADOW: "1"
       run: |
-        JVM_OPTIONS="-server -Xms2g -Xmx2g --add-opens=java.base/java.time=ALL-UNNAMED --add-modules=jdk.incubator.vector" ./run -f 1 -m 1 -t 1 -i 5 -wi 5 ser --libs jackson --apis databind --size 10 --jvm-args-append "-XX:StartFlightRecording=filename=${{ runner.temp }}/jackson-native.jfr,settings=profile,dumponexit=true,maxsize=256m"
-        JVM_OPTIONS="-server -Xms2g -Xmx2g --add-opens=java.base/java.time=ALL-UNNAMED --add-modules=jdk.incubator.vector" ./run -f 1 -m 1 -t 1 -i 5 -wi 5 ser --libs sjf4j_jackson2 --apis databind --size 10 --jvm-args-append "-XX:StartFlightRecording=filename=${{ runner.temp }}/sjf4j-jackson2-compiled.jfr,settings=profile,dumponexit=true,maxsize=256m"
-        JVM_OPTIONS="-server -Xms2g -Xmx2g --add-opens=java.base/java.time=ALL-UNNAMED --add-modules=jdk.incubator.vector" ./run -f 1 -m 1 -t 1 -i 5 -wi 5 ser --libs sjf4j_jackson3 --apis databind --size 10 --jvm-args-append "-XX:StartFlightRecording=filename=${{ runner.temp }}/sjf4j-jackson3-compiled.jfr,settings=profile,dumponexit=true,maxsize=256m"
+        set -euo pipefail
+        JVM_BASE="-server -Xms2g -Xmx2g --add-opens=java.base/java.time=ALL-UNNAMED --add-modules=jdk.incubator.vector"
+
+        run_jfr() {
+          local lib="$1"
+          local size="$2"
+          local label="$3"
+          echo "===== JFR: ${label}, ${size} KB ====="
+          JVM_OPTIONS="${JVM_BASE}" ./run -f 1 -m 1 -t 1 -i 5 -wi 5 -w 3 ser \
+            --libs "${lib}" --apis databind --size "${size}" \
+            --jvm-args-append "-XX:StartFlightRecording=filename=${{ runner.temp }}/${label}-${size}k.jfr,settings=profile,dumponexit=true,maxsize=256m"
+        }
+
+        for size in 1 10 100; do
+          run_jfr jackson2 "${size}" jackson2-native
+          run_jfr sjf4j_jackson2 "${size}" jackson2-compiled
+          run_jfr jackson "${size}" jackson3-native
+          run_jfr sjf4j_jackson3 "${size}" jackson3-compiled
+        done
 
     - name: Upload JFR recordings
       if: always()
