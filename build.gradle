@@ -133,6 +133,7 @@ dependencies {
     annotationProcessor "org.sjf4j:sjf4j-processor:${sjf4jVersion}"
     implementation "org.sjf4j:sjf4j-backend-jackson3:${sjf4jVersion}"
     implementation "org.sjf4j:sjf4j-backend-fastjson2:${sjf4jVersion}"
+    implementation "org.sjf4j:sjf4j-backend-jackson2:${sjf4jVersion}"
     implementation "org.sjf4j:sjf4j-backend-gson:${sjf4jVersion}"
 
 
