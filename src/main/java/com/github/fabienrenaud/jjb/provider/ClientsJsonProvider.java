@@ -414,6 +414,7 @@ public class ClientsJsonProvider implements JsonProvider<Clients> {
 
     @CompiledBinder(backend = Backend.JACKSON2, implementation = Implementation.PORTABLE)
     public interface ClientsJackson2PortableBinder extends JsonProvider.ByteArrayBinder<Clients> {
+        @Read Clients read(byte[] input) throws IOException;
         @Write void write(Clients value, OutputStream output) throws IOException;
     }
 
@@ -427,6 +428,7 @@ public class ClientsJsonProvider implements JsonProvider<Clients> {
 
     @CompiledBinder(backend = Backend.JACKSON3, implementation = Implementation.PORTABLE)
     public interface ClientsJackson3PortableBinder extends JsonProvider.ByteArrayBinder<Clients> {
+        @Read Clients read(byte[] input) throws IOException;
         @Write void write(Clients value, OutputStream output) throws IOException;
     }
 
