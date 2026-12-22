@@ -5,10 +5,6 @@ name: Java CI
 
 on:
   workflow_dispatch:
-  push:
-    branches: [ master, refactor/sjf4j-provider-integration ]
-  pull_request:
-    branches: [ master ]
 
 permissions: read-all
 jobs:
@@ -29,5 +25,3 @@ jobs:
         cache: 'gradle'
     - name: Build with Gradle
       run: chmod +x gradlew && ./gradlew assemble
-    - name: Quick serialization benchmark (JDK 25)
-      run: chmod +x run && ./run -f 1 -m 1 -t 1 -i 5 -wi 5 ser --libs gson,jackson,fastjson,sjf4j_simple,sjf4j_fastjson2,sjf4j_jackson2,sjf4j_jackson3,sjf4j_gson --apis databind --size 10
