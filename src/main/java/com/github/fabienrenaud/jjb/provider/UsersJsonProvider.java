@@ -303,6 +303,7 @@ public class UsersJsonProvider implements JsonProvider<Users> {
 
     @CompiledBinder(backend = Backend.JACKSON2, implementation = Implementation.PORTABLE)
     public interface UsersJackson2PortableBinder extends JsonProvider.ByteArrayBinder<Users> {
+        @Read Users read(byte[] input) throws IOException;
         @Write void write(Users value, OutputStream output) throws IOException;
     }
 
@@ -316,6 +317,7 @@ public class UsersJsonProvider implements JsonProvider<Users> {
 
     @CompiledBinder(backend = Backend.JACKSON3, implementation = Implementation.PORTABLE)
     public interface UsersJackson3PortableBinder extends JsonProvider.ByteArrayBinder<Users> {
+        @Read Users read(byte[] input) throws IOException;
         @Write void write(Users value, OutputStream output) throws IOException;
     }
 
