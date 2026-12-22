@@ -27,5 +27,5 @@ jobs:
         cache: 'gradle'
     - name: Quick serialization benchmark (JDK 25)
       env:
-        SEED: 2
+        SEED: 3
       run: chmod +x run && ./run -f 1 -m 1 -t 1 -i 5 -wi 5 ser --libs jackson,sjf4j_jackson2,sjf4j_jackson3 --apis databind --size 10
