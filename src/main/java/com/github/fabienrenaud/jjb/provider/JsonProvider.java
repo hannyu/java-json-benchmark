@@ -33,6 +33,8 @@ public interface JsonProvider<T> {
 
     ByteArrayBinder<T> sjf4jSimple();
 
+    ByteArrayBinder<T> sjf4jJackson2();
+
     ByteArrayBinder<T> sjf4jJackson3();
 
     ByteArrayBinder<T> sjf4jFastjson2();
