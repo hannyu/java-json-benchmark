@@ -56,6 +56,8 @@ public final class Cli {
         public int warmupTime = 10;
         @Option(type = OptionType.GLOBAL, name = "--gc", description = "Enable JMH GC profiler.")
         public boolean gcProfiler = false;
+        @Option(type = OptionType.GLOBAL, name = "--jvm-args-append", description = "JMH: append JVM arguments to forked benchmark processes.")
+        public String jvmArgsAppend = "";
         @Option(type = OptionType.GLOBAL, name = "-i", description = "JMH: measurement iterations. Defaults to 10.")
         public int measurementIterations = 10;
         @Option(type = OptionType.GLOBAL, name = "-m", description = "JMH: measurement time in seconds. Defaults to 3.")
@@ -102,6 +104,7 @@ public final class Cli {
 //                .addProfiler(StackProfiler.class);
 
             if (gcProfiler) b.addProfiler(GCProfiler.class);
+            if (jvmArgsAppend != null && !jvmArgsAppend.isBlank()) b.jvmArgsAppend(jvmArgsAppend);
 
             List<String> includes = includes();
             if (includes.isEmpty()) {
