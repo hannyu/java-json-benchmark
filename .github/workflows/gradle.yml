@@ -28,6 +28,27 @@ jobs:
     - name: Build benchmark
       run: chmod +x run && ./gradlew clean build shadowJar
 
+    - name: Baseline serialization (no profiler, pooled output)
+      env:
+        SEED: 3
+        SHADOW: "1"
+      run: |
+        ./run -f 3 -m 3 -t 1 -i 5 -wi 5 -w 10 ser --libs jackson,jackson2,sjf4j_jackson2,sjf4j_jackson3 --apis databind --size 10
+
+    - name: Fresh output buffer comparison (no profiler)
+      env:
+        SEED: 3
+        SHADOW: "1"
+      run: |
+        ./run -f 3 -m 3 -t 1 -i 5 -wi 5 -w 10 ser --libs jackson_fresh,jackson2_fresh,sjf4j_jackson2_fresh,sjf4j_jackson3_fresh --apis databind --size 10
+
+    - name: Allocation comparison (GC profiler)
+      env:
+        SEED: 3
+        SHADOW: "1"
+      run: |
+        ./run -f 3 -m 3 -t 1 -i 5 -wi 5 -w 10 --gc ser --libs jackson,jackson2,sjf4j_jackson2,sjf4j_jackson3 --apis databind --size 10
+
     - name: Profile Jackson Native and SJF4J Compiled (JDK 25)
       env:
         SEED: 3
