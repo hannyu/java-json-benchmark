@@ -78,9 +78,9 @@ public enum BenchSupport {
             new Libapi(Library.ANTONS),
             new Libapi(Library.DJOMO, Api.DATABIND),
             new Libapi(Library.SJF4J_SIMPLE, Api.DATABIND),
-            new Libapi(Library.FASTJSON_SJF4J, Api.DATABIND),
-            new Libapi(Library.JACKSON_SJF4J, Api.DATABIND),
-            new Libapi(Library.GSON_SJF4J, Api.DATABIND)
+            new Libapi(Library.SJF4J_FASTJSON2, Api.DATABIND),
+            new Libapi(Library.SJF4J_JACKSON3, Api.DATABIND),
+            new Libapi(Library.SJF4J_GSON, Api.DATABIND)
     );
 
     private final List<Libapi> libapis;
