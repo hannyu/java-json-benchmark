@@ -39,10 +39,10 @@ public enum Library {
     QUICKBUF_JSON,
     WAST,
     DJOMO,
-    SJF4J,
-    FASTJSON_SJF4J,
-    JACKSON_SJF4J,
-    GSON_SJF4J;
+    SJF4J_SIMPLE,
+    SJF4J_FASTJSON2,
+    SJF4J_JACKSON3,
+    SJF4J_GSON;
 
     public static Set<Library> fromCsv(String str) {
         if (str == null || str.trim().isEmpty()) {

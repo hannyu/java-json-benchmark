@@ -37,6 +37,11 @@ import jodd.typeconverter.TypeConverterManager;
 import org.apache.johnzon.core.JsonProviderImpl;
 import org.apache.johnzon.mapper.Mapper;
 import org.eclipse.yasson.JsonBindingProvider;
+import org.sjf4j.CompiledInstances;
+import org.sjf4j.annotation.binding.Backend;
+import org.sjf4j.annotation.binding.CompiledBinder;
+import org.sjf4j.annotation.binding.Read;
+import org.sjf4j.annotation.binding.Write;
 
 import javax.annotation.Nullable;
 import jakarta.json.bind.Jsonb;
@@ -44,6 +49,8 @@ import us.hebi.quickbuf.JsonSink;
 import us.hebi.quickbuf.ProtoMessage;
 
 import java.io.IOException;
+import java.io.OutputStream;
+import java.io.Reader;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
@@ -51,6 +58,13 @@ import java.util.Collections;
 import java.util.UUID;
 
 public class ClientsJsonProvider implements JsonProvider<Clients> {
+
+    private final ClientsSimpleBinder simpleBinder = CompiledInstances.create(ClientsSimpleBinder.class);
+    private final ClientsJackson3Binder jackson3Binder = CompiledInstances.create(ClientsJackson3Binder.class);
+    private final ClientsFastjson2Binder fastjson2Binder = CompiledInstances.create(ClientsFastjson2Binder.class);
+    private final ClientsGsonBinder gsonBinder = CompiledInstances.create(ClientsGsonBinder.class);
+    private final Sjf4jProvider<Clients> sjf4j =
+            new Sjf4jProvider<>(simpleBinder, jackson3Binder, fastjson2Binder, gsonBinder);
 
     private final Gson gson = new GsonBuilder()
             .registerTypeAdapter(LocalDate.class, (JsonDeserializer<LocalDate>) (json, type, jsonDeserializationContext) -> LocalDate.parse(json.getAsString()))
@@ -195,6 +209,9 @@ public class ClientsJsonProvider implements JsonProvider<Clients> {
         joddTypeConverterManager.register(OffsetDateTime.class, value -> OffsetDateTime.parse((String)value));
 
     }
+
+    @Override
+    public Sjf4jProvider<Clients> sjf4j() { return sjf4j; }
 
     @Override
     public Gson gson() {
@@ -350,4 +367,45 @@ public class ClientsJsonProvider implements JsonProvider<Clients> {
                 jsonContext.writeString(value.toString());
                 return true;
             }));
+
+    @CompiledBinder(backend = Backend.SIMPLE)
+    public interface ClientsSimpleBinder extends Sjf4jProvider.StreamBinder<Clients> {
+        @Read
+        @Override
+        Clients read(byte[] bytes) throws IOException;
+        @Write
+        @Override
+        void write(Clients value, OutputStream output) throws IOException;
+    }
+
+    @CompiledBinder(backend = Backend.JACKSON3)
+    public interface ClientsJackson3Binder extends Sjf4jProvider.StreamBinder<Clients> {
+        @Read
+        @Override
+        Clients read(byte[] bytes) throws IOException;
+        @Write
+        @Override
+        void write(Clients value, OutputStream output) throws IOException;
+    }
+
+    @CompiledBinder(backend = Backend.FASTJSON2)
+    public interface ClientsFastjson2Binder extends Sjf4jProvider.StreamBinder<Clients> {
+        @Read
+        @Override
+        Clients read(byte[] bytes) throws IOException;
+        @Write
+        @Override
+        void write(Clients value, OutputStream output) throws IOException;
+    }
+
+    @CompiledBinder(backend = Backend.GSON)
+    public interface ClientsGsonBinder extends Sjf4jProvider.ReaderBinder<Clients> {
+        @Read
+        @Override
+        Clients read(Reader input) throws IOException;
+        @Write
+        @Override
+        String write(Clients value) throws IOException;
+    }
+
 }

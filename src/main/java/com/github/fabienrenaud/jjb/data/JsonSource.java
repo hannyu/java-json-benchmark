@@ -36,7 +36,7 @@ public abstract class JsonSource<T> {
 
     private final FastjsonProvider fastjsonFeatures;
 
-    JsonSource(int quantity, int individualSize, JsonProvider provider, DataGenerator<T> dataGenerator, StreamSerializer<T> streamSerializer, StreamDeserializer<T> streamDeserializer) {
+    JsonSource(int quantity, int individualSize, JsonProvider<T> provider, DataGenerator<T> dataGenerator, StreamSerializer<T> streamSerializer, StreamDeserializer<T> streamDeserializer) {
         this.provider = provider;
 
         this.jsonAsObject = newPojoArray(quantity);

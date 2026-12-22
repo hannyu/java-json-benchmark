@@ -17,6 +17,8 @@ import us.hebi.quickbuf.ProtoMessage;
 
 public interface JsonProvider<T> {
 
+    Sjf4jProvider<T> sjf4j();
+
     Gson gson();
 
     ObjectMapper jackson();
