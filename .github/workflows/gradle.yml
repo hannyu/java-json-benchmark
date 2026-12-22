@@ -25,3 +25,5 @@ jobs:
         cache: 'gradle'
     - name: Build with Gradle
       run: chmod +x gradlew && ./gradlew assemble
+    - name: Quick serialization benchmark (JDK 25)
+      run: chmod +x run && ./run -f 1 -m 1 -t 1 -i 5 -wi 5 ser --libs gson,jackson,fastjson,sjf4j_simple,sjf4j_fastjson2,sjf4j_jackson2,sjf4j_jackson2_portable,sjf4j_jackson2_runtime,sjf4j_jackson3,sjf4j_jackson3_portable,sjf4j_jackson3_runtime,sjf4j_gson --apis databind --size 10
