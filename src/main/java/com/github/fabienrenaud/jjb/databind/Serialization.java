@@ -223,7 +223,7 @@ public class Serialization extends JsonBench {
     @Override
     public Object sjf4j_simple() throws Exception {
         ByteArrayOutputStream out = JsonUtils.byteArrayOutputStream();
-        JSON_SOURCE().provider().sjf4j().simple().write(JSON_SOURCE().nextPojo(), out);
+        JSON_SOURCE().provider().sjf4jSimple().write(JSON_SOURCE().nextPojo(), out);
         return out;
     }
 
@@ -231,7 +231,7 @@ public class Serialization extends JsonBench {
     @Override
     public Object sjf4j_jackson3() throws Exception {
         ByteArrayOutputStream out = JsonUtils.byteArrayOutputStream();
-        JSON_SOURCE().provider().sjf4j().jackson3().write(JSON_SOURCE().nextPojo(), out);
+        JSON_SOURCE().provider().sjf4jJackson3().write(JSON_SOURCE().nextPojo(), out);
         return out;
     }
 
@@ -239,7 +239,7 @@ public class Serialization extends JsonBench {
     @Override
     public Object sjf4j_fastjson2() throws Exception {
         ByteArrayOutputStream out = JsonUtils.byteArrayOutputStream();
-        JSON_SOURCE().provider().sjf4j().fastjson2().write(JSON_SOURCE().nextPojo(), out);
+        JSON_SOURCE().provider().sjf4jFastjson2().write(JSON_SOURCE().nextPojo(), out);
         return out;
     }
 
@@ -247,7 +247,7 @@ public class Serialization extends JsonBench {
     @Override
     public Object sjf4j_gson() throws Exception {
         StringBuilder out = JsonUtils.stringBuilder();
-        out.append(JSON_SOURCE().provider().sjf4j().gson().write(JSON_SOURCE().nextPojo()));
+        out.append(JSON_SOURCE().provider().sjf4jGson().write(JSON_SOURCE().nextPojo()));
         return out;
     }
 }
