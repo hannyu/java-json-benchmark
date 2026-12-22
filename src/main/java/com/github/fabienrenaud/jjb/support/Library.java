@@ -42,7 +42,11 @@ public enum Library {
     SJF4J_SIMPLE,
     SJF4J_FASTJSON2,
     SJF4J_JACKSON2,
+    SJF4J_JACKSON2_PORTABLE,
+    SJF4J_JACKSON2_RUNTIME,
     SJF4J_JACKSON3,
+    SJF4J_JACKSON3_PORTABLE,
+    SJF4J_JACKSON3_RUNTIME,
     SJF4J_GSON;
 
     public static Set<Library> fromCsv(String str) {
