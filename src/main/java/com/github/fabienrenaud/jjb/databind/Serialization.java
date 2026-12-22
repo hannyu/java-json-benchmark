@@ -35,6 +35,42 @@ public class Serialization extends JsonBench {
     }
 
     @Benchmark
+    public Object jackson2() throws Exception {
+        ByteArrayOutputStream baos = JsonUtils.byteArrayOutputStream();
+        JSON_SOURCE().provider().jackson2().writeValue(baos, JSON_SOURCE().nextPojo());
+        return baos;
+    }
+
+    // Fresh-buffer variants isolate ThreadLocal ByteArrayOutputStream reuse from serializer cost.
+    @Benchmark
+    public Object jackson_fresh() throws Exception {
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        JSON_SOURCE().provider().jackson().writeValue(baos, JSON_SOURCE().nextPojo());
+        return baos;
+    }
+
+    @Benchmark
+    public Object jackson2_fresh() throws Exception {
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        JSON_SOURCE().provider().jackson2().writeValue(baos, JSON_SOURCE().nextPojo());
+        return baos;
+    }
+
+    @Benchmark
+    public Object sjf4j_jackson2_fresh() throws Exception {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        JSON_SOURCE().provider().sjf4jJackson2().write(JSON_SOURCE().nextPojo(), out);
+        return out;
+    }
+
+    @Benchmark
+    public Object sjf4j_jackson3_fresh() throws Exception {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        JSON_SOURCE().provider().sjf4jJackson3().write(JSON_SOURCE().nextPojo(), out);
+        return out;
+    }
+
+    @Benchmark
     @Override
     public Object jackson_afterburner() throws Exception {
         ByteArrayOutputStream baos = JsonUtils.byteArrayOutputStream();
