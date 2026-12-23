@@ -80,6 +80,18 @@ jobs:
           javac -proc:none -cp "build/classes/java/main:$(cat build/benchmark-experiments/classpath.txt)" -d build/classes/java/main "$GEN"
           ./gradlew shadowJar -x compileJava
           ./run -f 1 -m 1 -t 1 -i 5 -wi 5 ser --libs jackson,sjf4j_jackson3 --apis databind --size 10
+      - name: Group 2 repeat — inline _writeString
+        env:
+          SEED: 3
+          SHADOW: '1'
+        run: |
+          set -euo pipefail
+          GEN="$(cat build/benchmark-experiments/generated-source.path)"
+          cp build/benchmark-experiments/UsersJackson3Binder_Impl.original.java "$GEN"
+          python3 scripts/patch-generated-writer.py group2 "$GEN"
+          javac -proc:none -cp "build/classes/java/main:$(cat build/benchmark-experiments/classpath.txt)" -d build/classes/java/main "$GEN"
+          ./gradlew shadowJar -x compileJava
+          ./run -f 1 -m 1 -t 1 -i 5 -wi 5 ser --libs jackson,sjf4j_jackson3 --apis databind --size 10
       - name: Restore generated baseline classes
         if: always()
         run: |
