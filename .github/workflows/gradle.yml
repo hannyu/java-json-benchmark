@@ -21,8 +21,6 @@ jobs:
           distribution: temurin
           java-version: '25'
           cache: gradle
-      - name: Build benchmark
-        run: chmod +x run && ./gradlew clean build shadowJar
       - name: Compile original generated binder
         run: |
           set -euo pipefail
@@ -32,7 +30,11 @@ jobs:
           test -n "$GEN"
           mkdir -p build/benchmark-experiments
           cp "$GEN" build/benchmark-experiments/UsersJackson3Binder_Impl.original.java
+          CLASS="$(find build/classes/java/main -name '*UsersJackson3Binder*Impl.class' | head -n 1)"
+          test -n "$CLASS"
+          cp "$CLASS" build/benchmark-experiments/UsersJackson3Binder_Impl.original.class
           echo "$GEN" > build/benchmark-experiments/generated-source.path
+          echo "$CLASS" > build/benchmark-experiments/generated-class.path
           ./gradlew -q printMainRuntimeClasspath > build/benchmark-experiments/classpath.txt
       - name: Baseline — generated SJF4J writer
         env:
@@ -83,4 +85,7 @@ jobs:
           if [ -f build/benchmark-experiments/generated-source.path ]; then
             GEN="$(cat build/benchmark-experiments/generated-source.path)"
             cp build/benchmark-experiments/UsersJackson3Binder_Impl.original.java "$GEN"
+            CLASS="$(cat build/benchmark-experiments/generated-class.path)"
+            cp build/benchmark-experiments/UsersJackson3Binder_Impl.original.class "$CLASS"
+            ./gradlew shadowJar -x compileJava
           fi
