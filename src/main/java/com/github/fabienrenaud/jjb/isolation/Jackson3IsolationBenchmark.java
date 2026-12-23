@@ -84,7 +84,7 @@ public class Jackson3IsolationBenchmark {
 
     @Benchmark public Object nativeRotating() throws Exception {
         out.reset();
-        mapper.writeValue(out, rotatingUsers[rotatingIndex++ & 31]);
+        mapper.writeValue(out, rotatingUsers[rotatingIndex++ & (rotatingUsers.length - 1)]);
         return out;
     }
 
