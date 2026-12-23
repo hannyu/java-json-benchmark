@@ -21,6 +21,7 @@ import java.util.HexFormat;
 @OutputTimeUnit(TimeUnit.SECONDS)
 public class Jackson3IsolationBenchmark {
     @Param({"10", "100"}) public int size;
+    @Param({"1", "32", "128", "512"}) public int workingSet;
     @Param({"external", "internal"}) public String dataset;
     private Users users;
     private Users[] rotatingUsers;
@@ -36,13 +37,7 @@ public class Jackson3IsolationBenchmark {
 
     @Setup(Level.Trial)
     public void setup() throws Exception {
-        if ("internal".equals(dataset)) {
-            users = InternalUsersGenerator.users(size * 1000, Long.parseLong(System.getenv("SEED")));
-        } else {
-            users = new Users();
-            new UsersGenerator().populate(users, size * 1000);
-        }
-        rotatingUsers = new Users[32];
+        rotatingUsers = new Users[workingSet];
         for (int i = 0; i < rotatingUsers.length; i++) {
             if ("internal".equals(dataset)) {
                 rotatingUsers[i] = InternalUsersGenerator.users(size * 1000, Long.parseLong(System.getenv("SEED")) + i + 1);
@@ -51,23 +46,32 @@ public class Jackson3IsolationBenchmark {
                 new UsersGenerator().populate(rotatingUsers[i], size * 1000);
             }
         }
+        users = rotatingUsers[0];
         rotatingIndex = 0;
         mapper = JsonMapper.builder().disable(MapperFeature.SORT_PROPERTIES_ALPHABETICALLY).build();
         binder = CompiledInstances.create(UsersBinder.class);
         out = new ByteArrayOutputStream();
-        byte[] nativeBytes = mapper.writeValueAsBytes(users);
-        binder.write(users, out);
-        byte[] compiledBytes = out.toByteArray();
-        if (!users.equals(mapper.readValue(nativeBytes, Users.class)) ||
-                !users.equals(mapper.readValue(compiledBytes, Users.class))) {
-            throw new IllegalStateException("Serialization roundtrip mismatch");
+        MessageDigest digest = MessageDigest.getInstance("SHA-256");
+        int minBytes = Integer.MAX_VALUE;
+        int maxBytes = 0;
+        long totalBytes = 0;
+        for (int i = 0; i < rotatingUsers.length; i++) {
+            byte[] nativeBytes = mapper.writeValueAsBytes(rotatingUsers[i]);
+            binder.write(rotatingUsers[i], out);
+            byte[] compiledBytes = out.toByteArray();
+            if (!Arrays.equals(nativeBytes, compiledBytes) || !rotatingUsers[i].equals(mapper.readValue(compiledBytes, Users.class))) {
+                throw new IllegalStateException("Serialization mismatch at fixture " + i);
+            }
+            minBytes = Math.min(minBytes, nativeBytes.length);
+            maxBytes = Math.max(maxBytes, nativeBytes.length);
+            totalBytes += nativeBytes.length;
+            digest.update(nativeBytes);
+            out.reset();
         }
-        System.out.printf("fixture dataset=%s size=%d users=%d nativeBytes=%d compiledBytes=%d identical=%s sha256=%s jackson=%s binder=%s%n",
-                dataset, size, users.getUsers().size(), nativeBytes.length, compiledBytes.length,
-                Arrays.equals(nativeBytes, compiledBytes),
-                HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(nativeBytes)),
-                mapper.version(), binder.getClass().getName());
-        out.reset();
+        System.out.printf("fixture dataset=%s size=%d workingSet=%d users=%d bytes[min/avg/max]=%d/%.1f/%d fixturesSha256=%s jackson=%s binder=%s%n",
+                dataset, size, workingSet, users.getUsers().size(), minBytes,
+                (double) totalBytes / rotatingUsers.length, maxBytes,
+                HexFormat.of().formatHex(digest.digest()), mapper.version(), binder.getClass().getName());
     }
 
     @Benchmark public Object nativeFixed() throws Exception {
@@ -90,7 +94,7 @@ public class Jackson3IsolationBenchmark {
 
     @Benchmark public Object compiledRotating() throws Exception {
         out.reset();
-        binder.write(rotatingUsers[rotatingIndex++ & 31], out);
+        binder.write(rotatingUsers[rotatingIndex++ & (rotatingUsers.length - 1)], out);
         return out;
     }
 }
