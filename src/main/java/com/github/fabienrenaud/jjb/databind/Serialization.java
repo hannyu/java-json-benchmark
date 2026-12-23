@@ -41,64 +41,6 @@ public class Serialization extends JsonBench {
         return baos;
     }
 
-    // Fresh-buffer variants isolate ThreadLocal ByteArrayOutputStream reuse from serializer cost.
-    @Benchmark
-    public Object jackson_fresh() throws Exception {
-        ByteArrayOutputStream baos = new ByteArrayOutputStream();
-        JSON_SOURCE().provider().jackson().writeValue(baos, JSON_SOURCE().nextPojo());
-        return baos;
-    }
-
-    @Benchmark
-    public Object jackson2_fresh() throws Exception {
-        ByteArrayOutputStream baos = new ByteArrayOutputStream();
-        JSON_SOURCE().provider().jackson2().writeValue(baos, JSON_SOURCE().nextPojo());
-        return baos;
-    }
-
-    @Benchmark
-    public Object sjf4j_jackson2_fresh() throws Exception {
-        ByteArrayOutputStream out = new ByteArrayOutputStream();
-        JSON_SOURCE().provider().sjf4jJackson2().write(JSON_SOURCE().nextPojo(), out);
-        return out;
-    }
-
-    @Benchmark
-    public Object sjf4j_jackson3_fresh() throws Exception {
-        ByteArrayOutputStream out = new ByteArrayOutputStream();
-        JSON_SOURCE().provider().sjf4jJackson3().write(JSON_SOURCE().nextPojo(), out);
-        return out;
-    }
-
-    // Copy variants include the cost of materializing the final byte[] result.
-    @Benchmark
-    public Object jackson_copy() throws Exception {
-        ByteArrayOutputStream baos = JsonUtils.byteArrayOutputStream();
-        JSON_SOURCE().provider().jackson().writeValue(baos, JSON_SOURCE().nextPojo());
-        return baos.toByteArray();
-    }
-
-    @Benchmark
-    public Object jackson_fresh_copy() throws Exception {
-        ByteArrayOutputStream baos = new ByteArrayOutputStream();
-        JSON_SOURCE().provider().jackson().writeValue(baos, JSON_SOURCE().nextPojo());
-        return baos.toByteArray();
-    }
-
-    @Benchmark
-    public Object sjf4j_jackson3_copy() throws Exception {
-        ByteArrayOutputStream out = JsonUtils.byteArrayOutputStream();
-        JSON_SOURCE().provider().sjf4jJackson3().write(JSON_SOURCE().nextPojo(), out);
-        return out.toByteArray();
-    }
-
-    @Benchmark
-    public Object sjf4j_jackson3_fresh_copy() throws Exception {
-        ByteArrayOutputStream out = new ByteArrayOutputStream();
-        JSON_SOURCE().provider().sjf4jJackson3().write(JSON_SOURCE().nextPojo(), out);
-        return out.toByteArray();
-    }
-
     @Benchmark
     @Override
     public Object jackson_afterburner() throws Exception {
