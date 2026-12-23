@@ -36,20 +36,18 @@ jobs:
         ./gradlew dependencyInsight --dependency jackson-core --configuration runtimeClasspath
         ./gradlew -p isolation dependencyInsight --dependency jackson-core --configuration runtimeClasspath
 
-    - name: Compare fixed versus rotating object working sets (under 10 minutes)
-      env:
-        SEED: 3
+    - name: Compare fixed and rotating working sets (under 10 minutes)
       run: |
         set -euo pipefail
         JVM_BASE="-server -Xms2g -Xmx2g --add-opens=java.base/java.time=ALL-UNNAMED --add-modules=jdk.incubator.vector"
-        ./gradlew isolationClasspath
-        python3 isolation/prepare.py
-        ./gradlew -p isolation isolationClasspath
         mkdir -p results
         CP="$(cat isolation/classpath.txt)"
-        java $JVM_BASE -cp "$CP" org.openjdk.jmh.Main '.*Jackson3IsolationBenchmark\.(nativeFixed|compiledFixed|nativeRotating|compiledRotating)$' \
-          -p dataset=external -p size=10,100 -f 1 -t 1 -wi 2 -w 1s -i 3 -r 1s -prof gc \
-          -rf json -rff results/fixed-vs-rotating.json | tee results/fixed-vs-rotating.log
+        java $JVM_BASE -cp "$CP" org.openjdk.jmh.Main '.*Jackson3IsolationBenchmark\.(nativeFixed|compiledFixed)$' \
+          -f 2 -t 1 -wi 3 -w 1s -i 5 -r 1s -prof gc \
+          -rf json -rff results/fixed-100k.json | tee results/fixed-100k.log
+        java $JVM_BASE -cp "$CP" org.openjdk.jmh.Main '.*Jackson3IsolationBenchmark\.(nativeRotating|compiledRotating)$' \
+          -p workingSet=1,128,512 -f 2 -t 1 -wi 3 -w 1s -i 5 -r 1s -prof gc \
+          -rf json -rff results/rotating-100k.json | tee results/rotating-100k.log
 
     - uses: actions/upload-artifact@v4
       if: always()
