@@ -184,3 +184,9 @@ task (depsize) {
             println(out)
     }
 }
+
+tasks.register('printMainRuntimeClasspath') {
+    doLast {
+        println sourceSets.main.runtimeClasspath.asPath
+    }
+}
