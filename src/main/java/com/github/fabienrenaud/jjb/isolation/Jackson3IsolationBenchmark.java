@@ -5,116 +5,93 @@ import com.github.fabienrenaud.jjb.model.Users;
 import org.openjdk.jmh.annotations.*;
 import org.sjf4j.CompiledInstances;
 import org.sjf4j.annotation.Backend;
-import org.sjf4j.annotation.binding.*;
+import org.sjf4j.annotation.binding.CompiledBinder;
+import org.sjf4j.annotation.binding.Write;
 import tools.jackson.databind.MapperFeature;
 import tools.jackson.databind.json.JsonMapper;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
+import java.security.MessageDigest;
 import java.util.Arrays;
 import java.util.concurrent.TimeUnit;
 
+@State(Scope.Thread)
 @BenchmarkMode(Mode.Throughput)
 @OutputTimeUnit(TimeUnit.SECONDS)
 public class Jackson3IsolationBenchmark {
 
-    @State(Scope.Thread)
-    public static class FixedState {
-        @Param({"100"}) public int size;
-        Users users;
-        JsonMapper mapper;
-        UsersBinder binder;
-        ByteArrayOutputStream out;
+    @Param({"native", "compiled"})
+    public String implementation;
 
-        @Setup(Level.Trial)
-        public void setup() throws Exception {
-            users = new Users();
-            new UsersGenerator().populate(users, size * 1000);
-            mapper = JsonMapper.builder().disable(MapperFeature.SORT_PROPERTIES_ALPHABETICALLY).build();
-            binder = CompiledInstances.create(UsersBinder.class);
-            out = new ByteArrayOutputStream();
-            verify(users, mapper, binder, out);
-            System.out.printf("fixture=fixed size=%d bytes=%d%n", size, mapper.writeValueAsBytes(users).length);
-        }
-    }
+    @Param({"1", "128", "512"})
+    public int workingSet;
 
-    @State(Scope.Thread)
-    public static class RotatingState {
-        @Param({"100"}) public int size;
-        @Param({"1", "128", "512"}) public int workingSet;
-        Users[] users;
-        int index;
-        JsonMapper mapper;
-        UsersBinder binder;
-        ByteArrayOutputStream out;
-
-        @Setup(Level.Trial)
-        public void setup() throws Exception {
-            users = new Users[workingSet];
-            long total = 0;
-            int min = Integer.MAX_VALUE;
-            int max = 0;
-            for (int i = 0; i < users.length; i++) {
-                users[i] = new Users();
-                new UsersGenerator().populate(users[i], size * 1000);
-            }
-            mapper = JsonMapper.builder().disable(MapperFeature.SORT_PROPERTIES_ALPHABETICALLY).build();
-            binder = CompiledInstances.create(UsersBinder.class);
-            out = new ByteArrayOutputStream();
-            for (Users user : users) {
-                byte[] nativeBytes = mapper.writeValueAsBytes(user);
-                binder.write(user, out);
-                byte[] compiledBytes = out.toByteArray();
-                if (!Arrays.equals(nativeBytes, compiledBytes)) {
-                    throw new IllegalStateException("Native/Compiled output mismatch");
-                }
-                min = Math.min(min, nativeBytes.length);
-                max = Math.max(max, nativeBytes.length);
-                total += nativeBytes.length;
-                out.reset();
-            }
-            System.out.printf("fixture=rotating size=%d workingSet=%d bytes[min/avg/max]=%d/%.1f/%d%n",
-                    size, workingSet, min, (double) total / users.length, max);
-        }
-    }
+    private Users[] users;
+    private int index;
+    private JsonMapper mapper;
+    private UsersBinder binder;
+    private ByteArrayOutputStream out;
 
     @CompiledBinder(backend = Backend.JACKSON3)
     public interface UsersBinder {
         @Write void write(Users value, OutputStream output) throws IOException;
     }
 
-    private static void verify(Users user, JsonMapper mapper, UsersBinder binder,
-                               ByteArrayOutputStream out) throws Exception {
-        byte[] nativeBytes = mapper.writeValueAsBytes(user);
-        binder.write(user, out);
-        if (!Arrays.equals(nativeBytes, out.toByteArray())) {
-            throw new IllegalStateException("Native/Compiled output mismatch");
+    @Setup(Level.Trial)
+    public void setup() throws Exception {
+        users = new Users[workingSet];
+        UsersGenerator generator = new UsersGenerator();
+        for (int i = 0; i < users.length; i++) {
+            users[i] = new Users();
+            generator.populate(users[i], 100_000);
         }
+
+        mapper = JsonMapper.builder()
+                .disable(MapperFeature.SORT_PROPERTIES_ALPHABETICALLY)
+                .build();
+        binder = CompiledInstances.create(UsersBinder.class);
+        out = new ByteArrayOutputStream();
+
+        MessageDigest digest = MessageDigest.getInstance("SHA-256");
+        int minBytes = Integer.MAX_VALUE;
+        int maxBytes = 0;
+        long totalBytes = 0;
+        for (Users user : users) {
+            byte[] nativeBytes = mapper.writeValueAsBytes(user);
+            binder.write(user, out);
+            byte[] compiledBytes = out.toByteArray();
+            if (!Arrays.equals(nativeBytes, compiledBytes)) {
+                throw new IllegalStateException("Native/Compiled output mismatch");
+            }
+            minBytes = Math.min(minBytes, nativeBytes.length);
+            maxBytes = Math.max(maxBytes, nativeBytes.length);
+            totalBytes += nativeBytes.length;
+            digest.update(nativeBytes);
+            out.reset();
+        }
+        System.out.printf("fixture implementation=%s workingSet=%d bytes[min/avg/max]=%d/%.1f/%d sha256=%s%n",
+                implementation, workingSet, minBytes, (double) totalBytes / users.length,
+                maxBytes, toHex(digest.digest()));
+        index = 0;
+    }
+
+    @Benchmark
+    public Object write() throws IOException {
         out.reset();
+        Users user = users[index++ & (users.length - 1)];
+        if ("native".equals(implementation)) {
+            mapper.writeValue(out, user);
+        } else {
+            binder.write(user, out);
+        }
+        return out;
     }
 
-    @Benchmark public Object nativeFixed(FixedState state) throws Exception {
-        state.out.reset();
-        state.mapper.writeValue(state.out, state.users);
-        return state.out;
-    }
-
-    @Benchmark public Object compiledFixed(FixedState state) throws Exception {
-        state.out.reset();
-        state.binder.write(state.users, state.out);
-        return state.out;
-    }
-
-    @Benchmark public Object nativeRotating(RotatingState state) throws Exception {
-        state.out.reset();
-        state.mapper.writeValue(state.out, state.users[state.index++ & (state.users.length - 1)]);
-        return state.out;
-    }
-
-    @Benchmark public Object compiledRotating(RotatingState state) throws Exception {
-        state.out.reset();
-        state.binder.write(state.users[state.index++ & (state.users.length - 1)], state.out);
-        return state.out;
+    private static String toHex(byte[] bytes) {
+        StringBuilder result = new StringBuilder(bytes.length * 2);
+        for (byte value : bytes) result.append(String.format("%02x", value));
+        return result.toString();
     }
 }
