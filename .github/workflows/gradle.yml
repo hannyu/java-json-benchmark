@@ -26,11 +26,12 @@ jobs:
           set -euo pipefail
           chmod +x run
           ./gradlew clean compileJava
-          GEN="$(grep -rl 'private void _writeUser(' build/generated/sources/annotationProcessor/java/main --include='*.java' | head -n 1)"
+          GEN="$(grep -rl 'private void _writeUser(' build/generated/sources/annotationProcessor/java/main --include='*.java' | xargs grep -l 'Jackson3Generator generator' | head -n 1)"
           test -n "$GEN"
           mkdir -p build/benchmark-experiments
           cp "$GEN" build/benchmark-experiments/UsersJackson3Binder_Impl.original.java
-          CLASS="$(find build/classes/java/main -name '*UsersJackson3Binder*Impl.class' | head -n 1)"
+          CLASS="${GEN/build\/generated\/sources\/annotationProcessor\/java\/main/build\/classes\/java\/main}"
+          CLASS="${CLASS%.java}.class"
           test -n "$CLASS"
           cp "$CLASS" build/benchmark-experiments/UsersJackson3Binder_Impl.original.class
           echo "$GEN" > build/benchmark-experiments/generated-source.path
