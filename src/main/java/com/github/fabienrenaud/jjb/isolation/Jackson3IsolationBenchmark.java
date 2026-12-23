@@ -22,9 +22,6 @@ import java.util.concurrent.TimeUnit;
 @OutputTimeUnit(TimeUnit.SECONDS)
 public class Jackson3IsolationBenchmark {
 
-    @Param({"native", "compiled"})
-    public String implementation;
-
     @Param({"1", "128", "512"})
     public int workingSet;
 
@@ -71,21 +68,23 @@ public class Jackson3IsolationBenchmark {
             digest.update(nativeBytes);
             out.reset();
         }
-        System.out.printf("fixture implementation=%s workingSet=%d bytes[min/avg/max]=%d/%.1f/%d sha256=%s%n",
-                implementation, workingSet, minBytes, (double) totalBytes / users.length,
+        System.out.printf("fixture workingSet=%d bytes[min/avg/max]=%d/%.1f/%d sha256=%s%n",
+                workingSet, minBytes, (double) totalBytes / users.length,
                 maxBytes, toHex(digest.digest()));
         index = 0;
     }
 
     @Benchmark
-    public Object write() throws IOException {
+    public Object nativeWrite() throws IOException {
         out.reset();
-        Users user = users[index++ & (users.length - 1)];
-        if ("native".equals(implementation)) {
-            mapper.writeValue(out, user);
-        } else {
-            binder.write(user, out);
-        }
+        mapper.writeValue(out, users[index++ & (users.length - 1)]);
+        return out;
+    }
+
+    @Benchmark
+    public Object compiledWrite() throws IOException {
+        out.reset();
+        binder.write(users[index++ & (users.length - 1)], out);
         return out;
     }
 

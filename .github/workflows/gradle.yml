@@ -36,7 +36,7 @@ jobs:
         ./gradlew dependencyInsight --dependency jackson-core --configuration runtimeClasspath
         ./gradlew -p isolation dependencyInsight --dependency jackson-core --configuration runtimeClasspath
 
-    - name: Compare identical fixtures with one parameterized benchmark
+    - name: Compare identical fixtures without implementation dispatch
       env:
         SEED: 3
       run: |
@@ -44,10 +44,21 @@ jobs:
         JVM_BASE="-server -Xms2g -Xmx2g --add-opens=java.base/java.time=ALL-UNNAMED --add-modules=jdk.incubator.vector"
         mkdir -p results
         CP="$(cat isolation/classpath.txt)"
-        java $JVM_BASE -cp "$CP" org.openjdk.jmh.Main '.*Jackson3IsolationBenchmark.write$' \
-          -p implementation=native,compiled -p workingSet=1,128,512 \
-          -f 2 -t 1 -wi 3 -w 1s -i 5 -r 1s -prof gc \
-          -rf json -rff results/shared-fixtures-100k.json | tee results/shared-fixtures-100k.log
+        java $JVM_BASE -cp "$CP" org.openjdk.jmh.Main '.*Jackson3IsolationBenchmark.(nativeWrite|compiledWrite)$' \
+          -p workingSet=1,128,512 -f 2 -t 1 -wi 3 -w 1s -i 5 -r 1s -prof gc \
+          -rf json -rff results/separate-methods-100k.json | tee results/separate-methods-100k.log
+    - name: Capture HotSpot compilation decisions at working set 128
+      env:
+        SEED: 3
+      run: |
+        set -euo pipefail
+        JVM_BASE="-server -Xms2g -Xmx2g --add-opens=java.base/java.time=ALL-UNNAMED --add-modules=jdk.incubator.vector"
+        CP="$(cat isolation/classpath.txt)"
+        JIT_ARGS="-XX:+UnlockDiagnosticVMOptions -XX:+LogCompilation -XX:LogFile=$PWD/results/jit-%p.xml"
+        java $JVM_BASE -cp "$CP" org.openjdk.jmh.Main '.*Jackson3IsolationBenchmark.(nativeWrite|compiledWrite)$' \
+          -p workingSet=128 -f 1 -t 1 -wi 2 -w 1s -i 2 -r 1s \
+          -jvmArgsAppend "$JIT_ARGS" -rf json -rff results/jit-diagnostic-128.json \
+          | tee results/jit-diagnostic-128.log
 
     - uses: actions/upload-artifact@v4
       if: always()
