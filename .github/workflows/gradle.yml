@@ -28,17 +28,38 @@ jobs:
     - name: Build benchmark
       run: chmod +x run && ./gradlew clean build shadowJar
 
-    - name: Compare Jackson 3 Native, Compiled, Portable and Runtime (JDK 25)
+    - name: Prepare isolated classpaths
+      run: |
+        ./gradlew isolationClasspath
+        python3 isolation/prepare.py
+        ./gradlew -p isolation isolationClasspath
+        ./gradlew dependencyInsight --dependency jackson-core --configuration runtimeClasspath
+        ./gradlew -p isolation dependencyInsight --dependency jackson-core --configuration runtimeClasspath
+
+    - name: Run isolation matrix
       env:
         SEED: 3
         SHADOW: "1"
       run: |
         set -euo pipefail
         JVM_BASE="-server -Xms2g -Xmx2g --add-opens=java.base/java.time=ALL-UNNAMED --add-modules=jdk.incubator.vector"
-        LIBS="jackson,sjf4j_jackson3,sjf4j_jackson3_portable,sjf4j_jackson3_runtime"
-
+        mkdir -p results
         for size in 1 10 100; do
-          echo "===== Jackson 3 writer implementation matrix: ${size} KB ====="
-          JVM_OPTIONS="${JVM_BASE}" ./run -f 3 -m 1 -t 1 -i 5 -wi 5 -w 3 --gc \
-            ser --libs "${LIBS}" --apis databind --size "${size}"
+          JVM_OPTIONS="${JVM_BASE}" ./run -f 3 -m 1 -t 1 -i 5 -wi 5 -w 3 --gc ser --libs jackson,sjf4j_jackson3 --apis databind --size "$size" | tee "results/I1-${size}.log"
         done
+        for stage in I2-shadow I2-classpath I3-minimal I4-internal; do
+          dataset=external
+          case "$stage" in
+            I2-shadow) cp=build/libs/app.jar ;;
+            I2-classpath) cp=$(cat build/isolation-classpath.txt) ;;
+            I3-minimal) cp=$(cat isolation/classpath.txt) ;;
+            I4-internal) cp=$(cat isolation/classpath.txt); dataset=internal ;;
+          esac
+          java $JVM_BASE -cp "$cp" org.openjdk.jmh.Main '.*Jackson3IsolationBenchmark.*' -p dataset="$dataset" -f 3 -t 1 -wi 5 -w 3s -i 5 -r 1s -prof gc -rf json -rff "results/$stage.json" | tee "results/$stage.log"
+        done
+
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: jackson3-isolation
+        path: results/

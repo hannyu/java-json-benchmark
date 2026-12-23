@@ -184,3 +184,8 @@ task (depsize) {
             println(out)
     }
 }
+
+ tasks.register('isolationClasspath') {
+    dependsOn classes
+    doLast { file('build/isolation-classpath.txt').text = sourceSets.main.runtimeClasspath.asPath }
+}
