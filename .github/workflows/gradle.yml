@@ -45,7 +45,7 @@ jobs:
         mkdir -p results
         CP="$(cat isolation/classpath.txt)"
         java $JVM_BASE -cp "$CP" org.openjdk.jmh.Main '.*Jackson3IsolationBenchmark.(nativeWrite|compiledWrite)$' \
-          -p workingSet=1,128,512 -f 2 -t 1 -wi 3 -w 1s -i 5 -r 1s -prof gc \
+          -p workingSet=1,128,512 -f 3 -t 1 -wi 5 -w 2s -i 7 -r 2s -prof gc \
           -rf json -rff results/separate-methods-100k.json | tee results/separate-methods-100k.log
     - name: Capture HotSpot compilation decisions at working set 128
       env:
@@ -56,7 +56,7 @@ jobs:
         CP="$(cat isolation/classpath.txt)"
         JIT_ARGS="-XX:+UnlockDiagnosticVMOptions -XX:+LogCompilation -XX:LogFile=$PWD/results/jit-%p.xml"
         java $JVM_BASE -cp "$CP" org.openjdk.jmh.Main '.*Jackson3IsolationBenchmark.(nativeWrite|compiledWrite)$' \
-          -p workingSet=128 -f 1 -t 1 -wi 2 -w 1s -i 2 -r 1s \
+          -p workingSet=128 -f 1 -t 1 -wi 3 -w 1s -i 3 -r 1s \
           -jvmArgsAppend "$JIT_ARGS" -rf json -rff results/jit-diagnostic-128.json \
           | tee results/jit-diagnostic-128.log
 
