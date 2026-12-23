@@ -20,9 +20,11 @@ import java.util.HexFormat;
 @BenchmarkMode(Mode.Throughput)
 @OutputTimeUnit(TimeUnit.SECONDS)
 public class Jackson3IsolationBenchmark {
-    @Param({"1", "10", "100"}) public int size;
+    @Param({"10", "100"}) public int size;
     @Param({"external", "internal"}) public String dataset;
     private Users users;
+    private Users[] rotatingUsers;
+    private int rotatingIndex;
     private JsonMapper mapper;
     private UsersBinder binder;
     private ByteArrayOutputStream out;
@@ -40,6 +42,16 @@ public class Jackson3IsolationBenchmark {
             users = new Users();
             new UsersGenerator().populate(users, size * 1000);
         }
+        rotatingUsers = new Users[32];
+        for (int i = 0; i < rotatingUsers.length; i++) {
+            if ("internal".equals(dataset)) {
+                rotatingUsers[i] = InternalUsersGenerator.users(size * 1000, Long.parseLong(System.getenv("SEED")) + i + 1);
+            } else {
+                rotatingUsers[i] = new Users();
+                new UsersGenerator().populate(rotatingUsers[i], size * 1000);
+            }
+        }
+        rotatingIndex = 0;
         mapper = JsonMapper.builder().disable(MapperFeature.SORT_PROPERTIES_ALPHABETICALLY).build();
         binder = CompiledInstances.create(UsersBinder.class);
         out = new ByteArrayOutputStream();
@@ -58,15 +70,27 @@ public class Jackson3IsolationBenchmark {
         out.reset();
     }
 
-    @Benchmark public Object nativeWrite() throws Exception {
+    @Benchmark public Object nativeFixed() throws Exception {
         out.reset();
         mapper.writeValue(out, users);
         return out;
     }
 
-    @Benchmark public Object compiledWrite() throws Exception {
+    @Benchmark public Object compiledFixed() throws Exception {
         out.reset();
         binder.write(users, out);
+        return out;
+    }
+
+    @Benchmark public Object nativeRotating() throws Exception {
+        out.reset();
+        mapper.writeValue(out, rotatingUsers[rotatingIndex++ & 31]);
+        return out;
+    }
+
+    @Benchmark public Object compiledRotating() throws Exception {
+        out.reset();
+        binder.write(rotatingUsers[rotatingIndex++ & 31], out);
         return out;
     }
 }

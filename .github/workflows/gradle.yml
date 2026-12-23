@@ -36,27 +36,20 @@ jobs:
         ./gradlew dependencyInsight --dependency jackson-core --configuration runtimeClasspath
         ./gradlew -p isolation dependencyInsight --dependency jackson-core --configuration runtimeClasspath
 
-    - name: Run isolation matrix
+    - name: Compare fixed versus rotating object working sets (under 10 minutes)
       env:
         SEED: 3
-        SHADOW: "1"
       run: |
         set -euo pipefail
         JVM_BASE="-server -Xms2g -Xmx2g --add-opens=java.base/java.time=ALL-UNNAMED --add-modules=jdk.incubator.vector"
+        ./gradlew isolationClasspath
+        python3 isolation/prepare.py
+        ./gradlew -p isolation isolationClasspath
         mkdir -p results
-        for size in 1 10 100; do
-          JVM_OPTIONS="${JVM_BASE}" ./run -f 3 -m 1 -t 1 -i 5 -wi 5 -w 3 --gc ser --libs jackson,sjf4j_jackson3 --apis databind --size "$size" | tee "results/I1-${size}.log"
-        done
-        for stage in I2-shadow I2-classpath I3-minimal I4-internal; do
-          dataset=external
-          case "$stage" in
-            I2-shadow) cp=build/libs/app.jar ;;
-            I2-classpath) cp=$(cat build/isolation-classpath.txt) ;;
-            I3-minimal) cp=$(cat isolation/classpath.txt) ;;
-            I4-internal) cp=$(cat isolation/classpath.txt); dataset=internal ;;
-          esac
-          java $JVM_BASE -cp "$cp" org.openjdk.jmh.Main '.*Jackson3IsolationBenchmark.*' -p dataset="$dataset" -f 3 -t 1 -wi 5 -w 3s -i 5 -r 1s -prof gc -rf json -rff "results/$stage.json" | tee "results/$stage.log"
-        done
+        CP="$(cat isolation/classpath.txt)"
+        java $JVM_BASE -cp "$CP" org.openjdk.jmh.Main '.*Jackson3IsolationBenchmark\.(nativeFixed|compiledFixed|nativeRotating|compiledRotating)$' \
+          -p dataset=external -p size=10,100 -f 1 -t 1 -wi 2 -w 1s -i 3 -r 1s -prof gc \
+          -rf json -rff results/fixed-vs-rotating.json | tee results/fixed-vs-rotating.log
 
     - uses: actions/upload-artifact@v4
       if: always()
