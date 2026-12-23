@@ -28,29 +28,20 @@ jobs:
     - name: Build benchmark
       run: chmod +x run && ./gradlew clean build shadowJar
 
-    - name: Profile Jackson 2/3 Native and Compiled at 1K, 10K and 100K (JDK 25)
+    - name: Compare Jackson 3 and SJF4J output lifecycles at 1K, 10K and 100K (JDK 25)
       env:
         SEED: 3
         SHADOW: "1"
       run: |
         set -euo pipefail
         JVM_BASE="-server -Xms2g -Xmx2g --add-opens=java.base/java.time=ALL-UNNAMED --add-modules=jdk.incubator.vector"
-
-        run_jfr() {
-          local lib="$1"
-          local size="$2"
-          local label="$3"
-          echo "===== JFR: ${label}, ${size} KB ====="
-          JVM_OPTIONS="${JVM_BASE}" ./run -f 1 -m 1 -t 1 -i 5 -wi 5 -w 3 \
-            --jvm-args-append "-XX:StartFlightRecording=filename=${{ runner.temp }}/${label}-${size}k.jfr,settings=profile,dumponexit=true,maxsize=256m" \
-            ser --libs "${lib}" --apis databind --size "${size}"
-        }
+        LIBS="jackson,jackson_fresh,jackson_copy,jackson_fresh_copy,sjf4j_jackson3,sjf4j_jackson3_fresh,sjf4j_jackson3_copy,sjf4j_jackson3_fresh_copy"
 
         for size in 1 10 100; do
-          run_jfr jackson2 "${size}" jackson2-native
-          run_jfr sjf4j_jackson2 "${size}" jackson2-compiled
-          run_jfr jackson "${size}" jackson3-native
-          run_jfr sjf4j_jackson3 "${size}" jackson3-compiled
+          echo "===== Jackson 3 output lifecycle matrix: ${size} KB ====="
+          JVM_OPTIONS="${JVM_BASE}" ./run -f 1 -m 1 -t 1 -i 5 -wi 5 -w 3 --gc \
+            --jvm-args-append "-XX:StartFlightRecording=filename=${{ runner.temp }}/jackson3-output-lifecycle-${size}k.jfr,settings=profile,dumponexit=true,maxsize=256m" \
+            ser --libs "${LIBS}" --apis databind --size "${size}"
         done
 
     - name: Upload JFR recordings

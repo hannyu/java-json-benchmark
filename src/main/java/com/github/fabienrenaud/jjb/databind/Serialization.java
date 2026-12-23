@@ -70,6 +70,35 @@ public class Serialization extends JsonBench {
         return out;
     }
 
+    // Copy variants include the cost of materializing the final byte[] result.
+    @Benchmark
+    public Object jackson_copy() throws Exception {
+        ByteArrayOutputStream baos = JsonUtils.byteArrayOutputStream();
+        JSON_SOURCE().provider().jackson().writeValue(baos, JSON_SOURCE().nextPojo());
+        return baos.toByteArray();
+    }
+
+    @Benchmark
+    public Object jackson_fresh_copy() throws Exception {
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        JSON_SOURCE().provider().jackson().writeValue(baos, JSON_SOURCE().nextPojo());
+        return baos.toByteArray();
+    }
+
+    @Benchmark
+    public Object sjf4j_jackson3_copy() throws Exception {
+        ByteArrayOutputStream out = JsonUtils.byteArrayOutputStream();
+        JSON_SOURCE().provider().sjf4jJackson3().write(JSON_SOURCE().nextPojo(), out);
+        return out.toByteArray();
+    }
+
+    @Benchmark
+    public Object sjf4j_jackson3_fresh_copy() throws Exception {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        JSON_SOURCE().provider().sjf4jJackson3().write(JSON_SOURCE().nextPojo(), out);
+        return out.toByteArray();
+    }
+
     @Benchmark
     @Override
     public Object jackson_afterburner() throws Exception {
