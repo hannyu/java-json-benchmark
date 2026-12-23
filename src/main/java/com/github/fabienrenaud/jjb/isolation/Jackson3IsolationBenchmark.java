@@ -59,7 +59,9 @@ public class Jackson3IsolationBenchmark {
                 users[i] = new Users();
                 new UsersGenerator().populate(users[i], size * 1000);
             }
-            initialize();
+            mapper = JsonMapper.builder().disable(MapperFeature.SORT_PROPERTIES_ALPHABETICALLY).build();
+            binder = CompiledInstances.create(UsersBinder.class);
+            out = new ByteArrayOutputStream();
             for (Users user : users) {
                 byte[] nativeBytes = mapper.writeValueAsBytes(user);
                 binder.write(user, out);
