@@ -66,9 +66,19 @@ public class UsersJsonProvider implements JsonProvider<Users> {
             .registerModule(new com.fasterxml.jackson.datatype.jsr310.JavaTimeModule())
             .disable(com.fasterxml.jackson.databind.SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
 
-    private final ObjectMapper jackson = JsonMapper.builder()
-            .disable(MapperFeature.SORT_PROPERTIES_ALPHABETICALLY)
-            .build();
+    private final ObjectMapper jackson = createJacksonMapper();
+
+    private static ObjectMapper createJacksonMapper() {
+        JsonMapper.Builder builder = JsonMapper.builder()
+                .disable(MapperFeature.SORT_PROPERTIES_ALPHABETICALLY);
+        if (Boolean.getBoolean("jjb.jackson.noAutoCloseTarget")) {
+            builder.disable(tools.jackson.core.StreamWriteFeature.AUTO_CLOSE_TARGET);
+        }
+        if (Boolean.getBoolean("jjb.jackson.noFlushAfterWriteValue")) {
+            builder.disable(tools.jackson.databind.SerializationFeature.FLUSH_AFTER_WRITE_VALUE);
+        }
+        return builder.build();
+    }
     private final ObjectMapper jacksonAfterburner = JsonMapper.builder()
             .addModule(new AfterburnerModule())
             .disable(MapperFeature.SORT_PROPERTIES_ALPHABETICALLY)
