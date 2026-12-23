@@ -31,7 +31,9 @@ public class Jackson3IsolationBenchmark {
         public void setup() throws Exception {
             users = new Users();
             new UsersGenerator().populate(users, size * 1000);
-            initialize();
+            mapper = JsonMapper.builder().disable(MapperFeature.SORT_PROPERTIES_ALPHABETICALLY).build();
+            binder = CompiledInstances.create(UsersBinder.class);
+            out = new ByteArrayOutputStream();
             verify(users, mapper, binder, out);
             System.out.printf("fixture=fixed size=%d bytes=%d%n", size, mapper.writeValueAsBytes(users).length);
         }
@@ -78,10 +80,6 @@ public class Jackson3IsolationBenchmark {
     @CompiledBinder(backend = Backend.JACKSON3)
     public interface UsersBinder {
         @Write void write(Users value, OutputStream output) throws IOException;
-    }
-
-    private static void initialize() {
-        // Initialization is performed by the state-specific setup methods below.
     }
 
     private static void verify(Users user, JsonMapper mapper, UsersBinder binder,
