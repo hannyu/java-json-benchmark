@@ -23,26 +23,25 @@ jobs:
           cache: gradle
       - name: Build benchmark
         run: chmod +x run && ./gradlew clean build shadowJar
-      - name: Run original JMH evaluation — Jackson defaults
+      - name: Run original JMH evaluation — default (A)
         env:
           SEED: 3
           SHADOW: '1'
         run: ./run -f 1 -m 1 -t 1 -i 5 -wi 5 ser --libs jackson,sjf4j_jackson3 --apis databind --size 10
-      - name: Run original JMH evaluation — Jackson without AUTO_CLOSE_TARGET
+      - name: Run original JMH evaluation — no AUTO_CLOSE_TARGET (B)
         env:
           SEED: 3
           SHADOW: '1'
           JVM_OPTIONS: -server -Xms2g -Xmx2g --add-opens=java.base/java.time=ALL-UNNAMED --add-modules=jdk.incubator.vector -Djjb.jackson.noAutoCloseTarget=true
         run: ./run -f 1 -m 1 -t 1 -i 5 -wi 5 ser --libs jackson,sjf4j_jackson3 --apis databind --size 10
-      - name: Run original JMH evaluation — Jackson without FLUSH_AFTER_WRITE_VALUE
+      - name: Run original JMH evaluation — no AUTO_CLOSE_TARGET (B repeated)
         env:
           SEED: 3
           SHADOW: '1'
-          JVM_OPTIONS: -server -Xms2g -Xmx2g --add-opens=java.base/java.time=ALL-UNNAMED --add-modules=jdk.incubator.vector -Djjb.jackson.noFlushAfterWriteValue=true
+          JVM_OPTIONS: -server -Xms2g -Xmx2g --add-opens=java.base/java.time=ALL-UNNAMED --add-modules=jdk.incubator.vector -Djjb.jackson.noAutoCloseTarget=true
         run: ./run -f 1 -m 1 -t 1 -i 5 -wi 5 ser --libs jackson,sjf4j_jackson3 --apis databind --size 10
-      - name: Run original JMH evaluation — Jackson without both lifecycle operations
+      - name: Run original JMH evaluation — default (A repeated)
         env:
           SEED: 3
           SHADOW: '1'
-          JVM_OPTIONS: -server -Xms2g -Xmx2g --add-opens=java.base/java.time=ALL-UNNAMED --add-modules=jdk.incubator.vector -Djjb.jackson.noAutoCloseTarget=true -Djjb.jackson.noFlushAfterWriteValue=true
         run: ./run -f 1 -m 1 -t 1 -i 5 -wi 5 ser --libs jackson,sjf4j_jackson3 --apis databind --size 10
