@@ -134,7 +134,8 @@ public class ClientsJsonProvider implements JsonProvider<Clients> {
     private final com.squareup.moshi.JsonAdapter<Clients> moshi =
             new Moshi.Builder().add(UUID.class, new JsonAdapter<UUID>() {
                 @Nullable
-                        public UUID fromJson(com.squareup.moshi.JsonReader reader) throws IOException {
+                @Override
+                public UUID fromJson(com.squareup.moshi.JsonReader reader) throws IOException {
                     return UUID.fromString(reader.nextString());
                 }
                         public void toJson(com.squareup.moshi.JsonWriter writer, @Nullable UUID value) throws IOException {
@@ -142,7 +143,8 @@ public class ClientsJsonProvider implements JsonProvider<Clients> {
                 }
             }).add(BigDecimal.class, new JsonAdapter<BigDecimal>() {
                 @Nullable
-                        public BigDecimal fromJson(com.squareup.moshi.JsonReader reader) throws IOException {
+                @Override
+                public BigDecimal fromJson(com.squareup.moshi.JsonReader reader) throws IOException {
                     return new BigDecimal(reader.nextString());
                 }
                         public void toJson(com.squareup.moshi.JsonWriter writer, @Nullable BigDecimal value) throws IOException {
@@ -150,7 +152,8 @@ public class ClientsJsonProvider implements JsonProvider<Clients> {
                 }
             }).add(LocalDate.class, new JsonAdapter<LocalDate>() {
                 @Nullable
-                        public LocalDate fromJson(com.squareup.moshi.JsonReader reader) throws IOException {
+                @Override
+                public LocalDate fromJson(com.squareup.moshi.JsonReader reader) throws IOException {
                     return LocalDate.parse(reader.nextString());
                 }
                         public void toJson(com.squareup.moshi.JsonWriter writer, @Nullable LocalDate value) throws IOException {
@@ -158,7 +161,8 @@ public class ClientsJsonProvider implements JsonProvider<Clients> {
                 }
             }).add(OffsetDateTime.class, new JsonAdapter<OffsetDateTime>() {
                 @Nullable
-                        public OffsetDateTime fromJson(com.squareup.moshi.JsonReader reader) throws IOException {
+                @Override
+                public OffsetDateTime fromJson(com.squareup.moshi.JsonReader reader) throws IOException {
                     return OffsetDateTime.parse(reader.nextString());
                 }
                         public void toJson(com.squareup.moshi.JsonWriter writer, @Nullable OffsetDateTime value) throws IOException {
@@ -282,12 +286,10 @@ public class ClientsJsonProvider implements JsonProvider<Clients> {
         return yasson;
     }
 
-    @Override
     public JSONDeserializer<Clients> flexjsonDeser() {
         return flexjsonDeser;
     }
 
-    @Override
     public JSONSerializer flexjsonSer() {
         return FLEXJSON_SER.get();
     }

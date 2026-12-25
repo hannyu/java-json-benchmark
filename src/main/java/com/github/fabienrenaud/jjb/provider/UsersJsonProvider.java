@@ -185,12 +185,10 @@ public class UsersJsonProvider implements JsonProvider<Users> {
         return yasson;
     }
 
-    @Override
     public JSONDeserializer<Users> flexjsonDeser() {
         return flexjsonDeser;
     }
 
-    @Override
     public flexjson.JSONSerializer flexjsonSer() {
         return FLEXJSON_SER.get();
     }
