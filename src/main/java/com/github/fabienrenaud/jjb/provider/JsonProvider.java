@@ -14,7 +14,6 @@ import org.apache.johnzon.mapper.Mapper;
 import jakarta.json.bind.Jsonb;
 
 import java.io.IOException;
-import org.sjf4j.binding.Binder;
 import java.io.OutputStream;
 import java.io.Reader;
 import us.hebi.quickbuf.JsonSink;
@@ -35,12 +34,8 @@ public interface JsonProvider<T> {
     ByteArrayBinder<T> sjf4jSimple();
 
     ByteArrayBinder<T> sjf4jJackson2();
-    ByteArrayBinder<T> sjf4jJackson2Portable();
-    Binder<?, ?> sjf4jJackson2Runtime();
 
     ByteArrayBinder<T> sjf4jJackson3();
-    ByteArrayBinder<T> sjf4jJackson3Portable();
-    Binder<?, ?> sjf4jJackson3Runtime();
 
     ByteArrayBinder<T> sjf4jFastjson2();
 

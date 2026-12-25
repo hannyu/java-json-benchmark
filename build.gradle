@@ -21,10 +21,6 @@ java {
 
 repositories {
     mavenLocal()
-    maven {
-        url = uri('https://central.sonatype.com/repository/maven-snapshots/')
-        mavenContent { snapshotsOnly() }
-    }
     mavenCentral()
 }
 
@@ -36,7 +32,7 @@ ext {
     helidonVersion = '4.5.7'
     johnzonVersion = '2.2.0'
     jmhVersion = '1.37'
-    sjf4jVersion = '1.5.5-SNAPSHOT'
+    sjf4jVersion = '1.5.5'
 }
 
 dependencies {
@@ -185,8 +181,3 @@ task (depsize) {
     }
 }
 
-tasks.register('printMainRuntimeClasspath') {
-    doLast {
-        println sourceSets.main.runtimeClasspath.asPath
-    }
-}

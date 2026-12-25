@@ -26,11 +26,8 @@ import org.apache.johnzon.core.JsonProviderImpl;
 import org.apache.johnzon.mapper.Mapper;
 import org.eclipse.yasson.JsonBindingProvider;
 import org.sjf4j.CompiledInstances;
-import org.sjf4j.backend.jackson2.binding.Jackson2Binder;
-import org.sjf4j.backend.jackson3.binding.Jackson3Binder;
 import org.sjf4j.annotation.Backend;
 import org.sjf4j.annotation.binding.CompiledBinder;
-import org.sjf4j.annotation.binding.Implementation;
 import org.sjf4j.annotation.binding.Read;
 import org.sjf4j.annotation.binding.Write;
 
@@ -47,11 +44,7 @@ public class UsersJsonProvider implements JsonProvider<Users> {
 
     private final UsersSimpleBinder simpleBinder = CompiledInstances.create(UsersSimpleBinder.class);
     private final UsersJackson2Binder jackson2Binder = CompiledInstances.create(UsersJackson2Binder.class);
-    private final UsersJackson2PortableBinder jackson2PortableBinder = CompiledInstances.create(UsersJackson2PortableBinder.class);
-    private final Jackson2Binder jackson2RuntimeBinder = new Jackson2Binder();
     private final UsersJackson3Binder jackson3Binder = CompiledInstances.create(UsersJackson3Binder.class);
-    private final UsersJackson3PortableBinder jackson3PortableBinder = CompiledInstances.create(UsersJackson3PortableBinder.class);
-    private final Jackson3Binder jackson3RuntimeBinder = new Jackson3Binder();
     private final UsersFastjson2Binder fastjson2Binder = CompiledInstances.create(UsersFastjson2Binder.class);
     private final UsersGsonBinder gsonBinder = CompiledInstances.create(UsersGsonBinder.class);
 
@@ -125,16 +118,12 @@ public class UsersJsonProvider implements JsonProvider<Users> {
         return jackson2Binder;
     }
 
-    public ByteArrayBinder<Users> sjf4jJackson2Portable() { return jackson2PortableBinder; }
-    public Jackson2Binder sjf4jJackson2Runtime() { return jackson2RuntimeBinder; }
 
     @Override
     public ByteArrayBinder<Users> sjf4jJackson3() {
         return jackson3Binder;
     }
 
-    public ByteArrayBinder<Users> sjf4jJackson3Portable() { return jackson3PortableBinder; }
-    public Jackson3Binder sjf4jJackson3Runtime() { return jackson3RuntimeBinder; }
 
     @Override
     public ByteArrayBinder<Users> sjf4jFastjson2() {
@@ -310,12 +299,6 @@ public class UsersJsonProvider implements JsonProvider<Users> {
         void write(Users value, OutputStream output) throws IOException;
     }
 
-    @CompiledBinder(backend = Backend.JACKSON2, implementation = Implementation.PORTABLE)
-    public interface UsersJackson2PortableBinder extends JsonProvider.ByteArrayBinder<Users> {
-        @Read Users read(byte[] input) throws IOException;
-        @Write void write(Users value, OutputStream output) throws IOException;
-    }
-
     @CompiledBinder(backend = Backend.JACKSON3)
     public interface UsersJackson3Binder extends JsonProvider.ByteArrayBinder<Users> {
         @Read
@@ -324,13 +307,8 @@ public class UsersJsonProvider implements JsonProvider<Users> {
         void write(Users value, OutputStream output) throws IOException;
     }
 
-    @CompiledBinder(backend = Backend.JACKSON3, implementation = Implementation.PORTABLE)
-    public interface UsersJackson3PortableBinder extends JsonProvider.ByteArrayBinder<Users> {
-        @Read Users read(byte[] input) throws IOException;
-        @Write void write(Users value, OutputStream output) throws IOException;
-    }
-
-    @CompiledBinder(backend = Backend.FASTJSON2)    public interface UsersFastjson2Binder extends JsonProvider.ByteArrayBinder<Users> {
+    @CompiledBinder(backend = Backend.FASTJSON2)
+    public interface UsersFastjson2Binder extends JsonProvider.ByteArrayBinder<Users> {
         @Read
         Users read(byte[] bytes) throws IOException;
         @Write

@@ -1,15 +1,16 @@
 name: Java CI
 
 on:
-  workflow_dispatch:
   push:
-    branches: [ refactor/sjf4j-provider-integration ]
+    branches: [ master ]
+  pull_request:
+    branches: [ master ]
 
 permissions: read-all
 
 jobs:
-  serialization-benchmark:
-    name: original-serialization-benchmark
+  build-linux:
+    name: build-linux
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v3
@@ -21,84 +22,5 @@ jobs:
           distribution: temurin
           java-version: '25'
           cache: gradle
-      - name: Compile original generated binder
-        run: |
-          set -euo pipefail
-          chmod +x run
-          ./gradlew clean compileJava
-          GEN="$(grep -rl 'private void _writeUser(' build/generated/sources/annotationProcessor/java/main --include='*.java' | xargs grep -l 'Jackson3Generator generator' | head -n 1)"
-          test -n "$GEN"
-          mkdir -p build/benchmark-experiments
-          cp "$GEN" build/benchmark-experiments/UsersJackson3Binder_Impl.original.java
-          CLASS="${GEN/build\/generated\/sources\/annotationProcessor\/java\/main/build\/classes\/java\/main}"
-          CLASS="${CLASS%.java}.class"
-          test -n "$CLASS"
-          cp "$CLASS" build/benchmark-experiments/UsersJackson3Binder_Impl.original.class
-          echo "$GEN" > build/benchmark-experiments/generated-source.path
-          echo "$CLASS" > build/benchmark-experiments/generated-class.path
-          ./gradlew -q printMainRuntimeClasspath > build/benchmark-experiments/classpath.txt
-      - name: Baseline — generated SJF4J writer
-        env:
-          SEED: 3
-          SHADOW: '1'
-        run: |
-          ./gradlew shadowJar -x compileJava
-          ./run -f 1 -m 1 -t 1 -i 5 -wi 5 ser --libs jackson,sjf4j_jackson3 --apis databind --size 10
-      - name: Group 1 — inline _writeStringMemberIncludeNulls
-        env:
-          SEED: 3
-          SHADOW: '1'
-        run: |
-          set -euo pipefail
-          GEN="$(cat build/benchmark-experiments/generated-source.path)"
-          cp build/benchmark-experiments/UsersJackson3Binder_Impl.original.java "$GEN"
-          python3 scripts/patch-generated-writer.py group1 "$GEN"
-          javac -proc:none -cp "build/classes/java/main:$(cat build/benchmark-experiments/classpath.txt)" -d build/classes/java/main "$GEN"
-          ./gradlew shadowJar -x compileJava
-          ./run -f 1 -m 1 -t 1 -i 5 -wi 5 ser --libs jackson,sjf4j_jackson3 --apis databind --size 10
-      - name: Group 2 — inline _writeString
-        env:
-          SEED: 3
-          SHADOW: '1'
-        run: |
-          set -euo pipefail
-          GEN="$(cat build/benchmark-experiments/generated-source.path)"
-          cp build/benchmark-experiments/UsersJackson3Binder_Impl.original.java "$GEN"
-          python3 scripts/patch-generated-writer.py group2 "$GEN"
-          javac -proc:none -cp "build/classes/java/main:$(cat build/benchmark-experiments/classpath.txt)" -d build/classes/java/main "$GEN"
-          ./gradlew shadowJar -x compileJava
-          ./run -f 1 -m 1 -t 1 -i 5 -wi 5 ser --libs jackson,sjf4j_jackson3 --apis databind --size 10
-      - name: Group 3 — inline both helpers and use native JsonGenerator
-        env:
-          SEED: 3
-          SHADOW: '1'
-        run: |
-          set -euo pipefail
-          GEN="$(cat build/benchmark-experiments/generated-source.path)"
-          cp build/benchmark-experiments/UsersJackson3Binder_Impl.original.java "$GEN"
-          python3 scripts/patch-generated-writer.py group3 "$GEN"
-          javac -proc:none -cp "build/classes/java/main:$(cat build/benchmark-experiments/classpath.txt)" -d build/classes/java/main "$GEN"
-          ./gradlew shadowJar -x compileJava
-          ./run -f 1 -m 1 -t 1 -i 5 -wi 5 ser --libs jackson,sjf4j_jackson3 --apis databind --size 10
-      - name: Group 2 repeat — inline _writeString
-        env:
-          SEED: 3
-          SHADOW: '1'
-        run: |
-          set -euo pipefail
-          GEN="$(cat build/benchmark-experiments/generated-source.path)"
-          cp build/benchmark-experiments/UsersJackson3Binder_Impl.original.java "$GEN"
-          python3 scripts/patch-generated-writer.py group2 "$GEN"
-          javac -proc:none -cp "build/classes/java/main:$(cat build/benchmark-experiments/classpath.txt)" -d build/classes/java/main "$GEN"
-          ./gradlew shadowJar -x compileJava
-          ./run -f 1 -m 1 -t 1 -i 5 -wi 5 ser --libs jackson,sjf4j_jackson3 --apis databind --size 10
-      - name: Restore generated baseline classes
-        if: always()
-        run: |
-          if [ -f build/benchmark-experiments/generated-source.path ]; then
-            GEN="$(cat build/benchmark-experiments/generated-source.path)"
-            cp build/benchmark-experiments/UsersJackson3Binder_Impl.original.java "$GEN"
-            CLASS="$(cat build/benchmark-experiments/generated-class.path)"
-            cp build/benchmark-experiments/UsersJackson3Binder_Impl.original.class "$CLASS"
-            ./gradlew shadowJar -x compileJava
-          fi
+      - name: Build with Gradle
+        run: chmod +x gradlew && ./gradlew clean build shadowJar
