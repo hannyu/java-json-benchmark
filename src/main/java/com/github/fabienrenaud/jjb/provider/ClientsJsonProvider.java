@@ -128,6 +128,7 @@ public class ClientsJsonProvider implements JsonProvider<Clients> {
                 public UUID fromJson(com.squareup.moshi.JsonReader reader) throws IOException {
                     return UUID.fromString(reader.nextString());
                 }
+                @Override
                 public void toJson(com.squareup.moshi.JsonWriter writer, @Nullable UUID value) throws IOException {
                     writer.value(value.toString());
                 }
@@ -137,6 +138,7 @@ public class ClientsJsonProvider implements JsonProvider<Clients> {
                 public BigDecimal fromJson(com.squareup.moshi.JsonReader reader) throws IOException {
                     return new BigDecimal(reader.nextString());
                 }
+                @Override
                 public void toJson(com.squareup.moshi.JsonWriter writer, @Nullable BigDecimal value) throws IOException {
                     writer.value(value.toPlainString());
                 }
@@ -146,6 +148,7 @@ public class ClientsJsonProvider implements JsonProvider<Clients> {
                 public LocalDate fromJson(com.squareup.moshi.JsonReader reader) throws IOException {
                     return LocalDate.parse(reader.nextString());
                 }
+                @Override
                 public void toJson(com.squareup.moshi.JsonWriter writer, @Nullable LocalDate value) throws IOException {
                     writer.value(value.toString());
                 }
@@ -155,6 +158,7 @@ public class ClientsJsonProvider implements JsonProvider<Clients> {
                 public OffsetDateTime fromJson(com.squareup.moshi.JsonReader reader) throws IOException {
                     return OffsetDateTime.parse(reader.nextString());
                 }
+                @Override
                 public void toJson(com.squareup.moshi.JsonWriter writer, @Nullable OffsetDateTime value) throws IOException {
                     writer.value(value.toString());
                 }

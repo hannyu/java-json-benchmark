@@ -217,7 +217,6 @@ public class Serialization extends JsonBench {
         return JsonIo.toJson(JSON_SOURCE().nextPojo(), JSON_SOURCE().provider().jsonioWriteOptions());
     }
 
-
     @Benchmark
     @Override
     public Object sjf4j_simple() throws Exception {
@@ -234,7 +233,6 @@ public class Serialization extends JsonBench {
         return out;
     }
 
-
     @Benchmark
     @Override
     public Object sjf4j_jackson3() throws Exception {
@@ -242,7 +240,6 @@ public class Serialization extends JsonBench {
         JSON_SOURCE().provider().sjf4jJackson3().write(JSON_SOURCE().nextPojo(), out);
         return out;
     }
-
 
     @Benchmark
     @Override

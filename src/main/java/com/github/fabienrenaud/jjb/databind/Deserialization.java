@@ -175,8 +175,6 @@ public class Deserialization extends JsonBench {
         return JsonIo.toJava(JSON_SOURCE().nextString(), null).asClass(JSON_SOURCE().pojoType());
     }
 
-
-
     @Benchmark
     @Override
     public Object sjf4j_simple() throws Exception {
