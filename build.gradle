@@ -31,6 +31,7 @@ ext {
     helidonVersion = '4.5.7'
     johnzonVersion = '2.2.0'
     jmhVersion = '1.37'
+    sjf4jVersion = '1.5.5'
 }
 
 dependencies {
@@ -124,11 +125,12 @@ dependencies {
     // djomo
     implementation 'com.bigcloud.djomo:djomo:0.9.5'
     // sjf4j
-    implementation 'org.sjf4j:sjf4j-core:1.5.1'
-    annotationProcessor 'org.sjf4j:sjf4j-processor:1.5.1'
-    implementation 'org.sjf4j:sjf4j-backend-jackson3:1.5.1'
-    implementation 'org.sjf4j:sjf4j-backend-fastjson2:1.5.1'
-    implementation 'org.sjf4j:sjf4j-backend-gson:1.5.1'
+    implementation "org.sjf4j:sjf4j-core:${sjf4jVersion}"
+    annotationProcessor "org.sjf4j:sjf4j-processor:${sjf4jVersion}"
+    implementation "org.sjf4j:sjf4j-backend-jackson3:${sjf4jVersion}"
+    implementation "org.sjf4j:sjf4j-backend-fastjson2:${sjf4jVersion}"
+    implementation "org.sjf4j:sjf4j-backend-jackson2:${sjf4jVersion}"
+    implementation "org.sjf4j:sjf4j-backend-gson:${sjf4jVersion}"
 
 
     // Test

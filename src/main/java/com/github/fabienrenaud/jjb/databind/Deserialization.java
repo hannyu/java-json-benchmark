@@ -5,9 +5,6 @@ import com.bluelinelabs.logansquare.LoganSquare;
 import com.cedarsoftware.io.JsonIo;
 import com.github.fabienrenaud.jjb.JsonBench;
 import com.github.fabienrenaud.jjb.data.JsonSource;
-import com.github.fabienrenaud.jjb.model.Clients;
-import com.github.fabienrenaud.jjb.model.Users;
-import com.github.fabienrenaud.jjb.provider.Sjf4jBinders;
 import com.google.gson.JsonSyntaxException;
 import org.openjdk.jmh.annotations.Benchmark;
 
@@ -179,52 +176,34 @@ public class Deserialization extends JsonBench {
     }
 
 
+
     @Benchmark
     @Override
     public Object sjf4j_simple() throws Exception {
-        Class<?> clazz = JSON_SOURCE().pojoType();
-        if (clazz == Users.class) {
-            return Sjf4jBinders.SIMPLE.readUsers(JSON_SOURCE().nextByteArray());
-        } else if (clazz == Clients.class) {
-            return Sjf4jBinders.SIMPLE.readClients(JSON_SOURCE().nextByteArray());
-        }
-        return null;
+        return JSON_SOURCE().provider().sjf4jSimple().read(JSON_SOURCE().nextByteArray());
     }
 
     @Benchmark
     @Override
-    public Object jackson_sjf4j() throws Exception {
-        Class<?> clazz = JSON_SOURCE().pojoType();
-        if (clazz == Users.class) {
-            return Sjf4jBinders.JACKSON3.readUsers(JSON_SOURCE().nextByteArray());
-        } else if (clazz == Clients.class) {
-            return Sjf4jBinders.JACKSON3.readClients(JSON_SOURCE().nextByteArray());
-        }
-        return null;
+    public Object sjf4j_jackson2() throws Exception {
+        return JSON_SOURCE().provider().sjf4jJackson2().read(JSON_SOURCE().nextByteArray());
     }
 
     @Benchmark
     @Override
-    public Object fastjson_sjf4j() throws Exception {
-        Class<?> clazz = JSON_SOURCE().pojoType();
-        if (clazz == Users.class) {
-            return Sjf4jBinders.FASTJSON2.readUsers(JSON_SOURCE().nextByteArray());
-        } else if (clazz == Clients.class) {
-            return Sjf4jBinders.FASTJSON2.readClients(JSON_SOURCE().nextByteArray());
-        }
-        return null;
+    public Object sjf4j_jackson3() throws Exception {
+        return JSON_SOURCE().provider().sjf4jJackson3().read(JSON_SOURCE().nextByteArray());
     }
 
     @Benchmark
     @Override
-    public Object gson_sjf4j() throws Exception {
-        Class<?> clazz = JSON_SOURCE().pojoType();
-        if (clazz == Users.class) {
-            return Sjf4jBinders.GSON.readUsers(JSON_SOURCE().nextReader());
-        } else if (clazz == Clients.class) {
-            return Sjf4jBinders.GSON.readClients(JSON_SOURCE().nextReader());
-        }
-        return null;
+    public Object sjf4j_fastjson2() throws Exception {
+        return JSON_SOURCE().provider().sjf4jFastjson2().read(JSON_SOURCE().nextByteArray());
     }
 
+    @Benchmark
+    @Override
+    public Object sjf4j_gson() throws Exception {
+        return JSON_SOURCE().provider().sjf4jGson().read(JSON_SOURCE().nextReader());
+    }
 }

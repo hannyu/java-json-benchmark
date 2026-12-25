@@ -41,10 +41,11 @@ public enum BenchSupport {
         new Libapi(Library.QUICKBUF_JSON, Api.DATABIND),
         new Libapi(Library.WAST, Api.DATABIND),
         new Libapi(Library.DJOMO, Api.DATABIND),
-        new Libapi(Library.SJF4J, Api.DATABIND),
-        new Libapi(Library.FASTJSON_SJF4J, Api.DATABIND),
-        new Libapi(Library.JACKSON_SJF4J, Api.DATABIND),
-        new Libapi(Library.GSON_SJF4J, Api.DATABIND)
+        new Libapi(Library.SJF4J_SIMPLE, Api.DATABIND),
+        new Libapi(Library.SJF4J_FASTJSON2, Api.DATABIND),
+        new Libapi(Library.SJF4J_JACKSON2, Api.DATABIND),
+        new Libapi(Library.SJF4J_JACKSON3, Api.DATABIND),
+        new Libapi(Library.SJF4J_GSON, Api.DATABIND)
     ),
     CLIENTS(
             new Libapi(Library.GSON, Api.DATABIND),
@@ -77,10 +78,11 @@ public enum BenchSupport {
             new Libapi(Library.UNDERSCORE_JAVA),
             new Libapi(Library.ANTONS),
             new Libapi(Library.DJOMO, Api.DATABIND),
-            new Libapi(Library.SJF4J, Api.DATABIND),
-            new Libapi(Library.FASTJSON_SJF4J, Api.DATABIND),
-            new Libapi(Library.JACKSON_SJF4J, Api.DATABIND),
-            new Libapi(Library.GSON_SJF4J, Api.DATABIND)
+            new Libapi(Library.SJF4J_SIMPLE, Api.DATABIND),
+            new Libapi(Library.SJF4J_FASTJSON2, Api.DATABIND),
+            new Libapi(Library.SJF4J_JACKSON2, Api.DATABIND),
+            new Libapi(Library.SJF4J_JACKSON3, Api.DATABIND),
+            new Libapi(Library.SJF4J_GSON, Api.DATABIND)
     );
 
     private final List<Libapi> libapis;

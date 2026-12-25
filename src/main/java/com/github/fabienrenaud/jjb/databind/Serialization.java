@@ -6,9 +6,6 @@ import com.cedarsoftware.io.JsonIo;
 import com.github.fabienrenaud.jjb.JsonBench;
 import com.github.fabienrenaud.jjb.JsonUtils;
 import com.github.fabienrenaud.jjb.data.JsonSource;
-import com.github.fabienrenaud.jjb.model.Clients;
-import com.github.fabienrenaud.jjb.model.Users;
-import com.github.fabienrenaud.jjb.provider.Sjf4jBinders;
 import io.github.wycst.wast.json.options.WriteOption;
 import okio.BufferedSink;
 import okio.Okio;
@@ -224,54 +221,42 @@ public class Serialization extends JsonBench {
     @Benchmark
     @Override
     public Object sjf4j_simple() throws Exception {
-        ByteArrayOutputStream baos = JsonUtils.byteArrayOutputStream();
-        Object pojo = JSON_SOURCE().nextPojo();
-        if (pojo instanceof Users users) {
-            Sjf4jBinders.SIMPLE.writeUsers(users, baos);
-        } else if (pojo instanceof Clients clients) {
-            Sjf4jBinders.SIMPLE.writeClients(clients, baos);
-        }
-        return baos;
+        ByteArrayOutputStream out = JsonUtils.byteArrayOutputStream();
+        JSON_SOURCE().provider().sjf4jSimple().write(JSON_SOURCE().nextPojo(), out);
+        return out;
     }
 
     @Benchmark
     @Override
-    public Object jackson_sjf4j() throws Exception {
-        ByteArrayOutputStream baos = JsonUtils.byteArrayOutputStream();
-        Object pojo = JSON_SOURCE().nextPojo();
-        if (pojo instanceof Users users) {
-            Sjf4jBinders.JACKSON3.writeUsers(users, baos);
-        } else if (pojo instanceof Clients clients) {
-            Sjf4jBinders.JACKSON3.writeClients(clients, baos);
-        }
-        return baos;
-    }
-
-    @Benchmark
-    @Override
-    public Object fastjson_sjf4j() throws Exception {
-        ByteArrayOutputStream baos = JsonUtils.byteArrayOutputStream();
-        Object pojo = JSON_SOURCE().nextPojo();
-        if (pojo instanceof Users users) {
-            Sjf4jBinders.FASTJSON2.writeUsers(users, baos);
-        } else if (pojo instanceof Clients clients) {
-            Sjf4jBinders.FASTJSON2.writeClients(clients, baos);
-        }
-        return baos;
+    public Object sjf4j_jackson2() throws Exception {
+        ByteArrayOutputStream out = JsonUtils.byteArrayOutputStream();
+        JSON_SOURCE().provider().sjf4jJackson2().write(JSON_SOURCE().nextPojo(), out);
+        return out;
     }
 
 
     @Benchmark
     @Override
-    public Object gson_sjf4j() throws Exception {
-        StringBuilder b = JsonUtils.stringBuilder();
-        Object pojo = JSON_SOURCE().nextPojo();
-        if (pojo instanceof Users users) {
-            b.append(Sjf4jBinders.GSON.writeUsers(users));
-        } else if (pojo instanceof Clients clients) {
-            b.append(Sjf4jBinders.GSON.writeClients(clients));
-        }
-        return b;
+    public Object sjf4j_jackson3() throws Exception {
+        ByteArrayOutputStream out = JsonUtils.byteArrayOutputStream();
+        JSON_SOURCE().provider().sjf4jJackson3().write(JSON_SOURCE().nextPojo(), out);
+        return out;
     }
 
+
+    @Benchmark
+    @Override
+    public Object sjf4j_fastjson2() throws Exception {
+        ByteArrayOutputStream out = JsonUtils.byteArrayOutputStream();
+        JSON_SOURCE().provider().sjf4jFastjson2().write(JSON_SOURCE().nextPojo(), out);
+        return out;
+    }
+
+    @Benchmark
+    @Override
+    public Object sjf4j_gson() throws Exception {
+        StringBuilder out = JsonUtils.stringBuilder();
+        out.append(JSON_SOURCE().provider().sjf4jGson().write(JSON_SOURCE().nextPojo()));
+        return out;
+    }
 }

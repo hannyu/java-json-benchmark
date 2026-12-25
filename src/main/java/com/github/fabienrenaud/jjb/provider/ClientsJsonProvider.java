@@ -37,6 +37,11 @@ import jodd.typeconverter.TypeConverterManager;
 import org.apache.johnzon.core.JsonProviderImpl;
 import org.apache.johnzon.mapper.Mapper;
 import org.eclipse.yasson.JsonBindingProvider;
+import org.sjf4j.CompiledInstances;
+import org.sjf4j.annotation.Backend;
+import org.sjf4j.annotation.binding.CompiledBinder;
+import org.sjf4j.annotation.binding.Read;
+import org.sjf4j.annotation.binding.Write;
 
 import javax.annotation.Nullable;
 import jakarta.json.bind.Jsonb;
@@ -44,6 +49,8 @@ import us.hebi.quickbuf.JsonSink;
 import us.hebi.quickbuf.ProtoMessage;
 
 import java.io.IOException;
+import java.io.OutputStream;
+import java.io.Reader;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
@@ -51,6 +58,12 @@ import java.util.Collections;
 import java.util.UUID;
 
 public class ClientsJsonProvider implements JsonProvider<Clients> {
+
+    private final ClientsSimpleBinder simpleBinder = CompiledInstances.create(ClientsSimpleBinder.class);
+    private final ClientsJackson2Binder jackson2Binder = CompiledInstances.create(ClientsJackson2Binder.class);
+    private final ClientsJackson3Binder jackson3Binder = CompiledInstances.create(ClientsJackson3Binder.class);
+    private final ClientsFastjson2Binder fastjson2Binder = CompiledInstances.create(ClientsFastjson2Binder.class);
+    private final ClientsGsonBinder gsonBinder = CompiledInstances.create(ClientsGsonBinder.class);
 
     private final Gson gson = new GsonBuilder()
             .registerTypeAdapter(LocalDate.class, (JsonDeserializer<LocalDate>) (json, type, jsonDeserializationContext) -> LocalDate.parse(json.getAsString()))
@@ -121,8 +134,7 @@ public class ClientsJsonProvider implements JsonProvider<Clients> {
                 public UUID fromJson(com.squareup.moshi.JsonReader reader) throws IOException {
                     return UUID.fromString(reader.nextString());
                 }
-                @Override
-                public void toJson(com.squareup.moshi.JsonWriter writer, @Nullable UUID value) throws IOException {
+                        public void toJson(com.squareup.moshi.JsonWriter writer, @Nullable UUID value) throws IOException {
                     writer.value(value.toString());
                 }
             }).add(BigDecimal.class, new JsonAdapter<BigDecimal>() {
@@ -131,8 +143,7 @@ public class ClientsJsonProvider implements JsonProvider<Clients> {
                 public BigDecimal fromJson(com.squareup.moshi.JsonReader reader) throws IOException {
                     return new BigDecimal(reader.nextString());
                 }
-                @Override
-                public void toJson(com.squareup.moshi.JsonWriter writer, @Nullable BigDecimal value) throws IOException {
+                        public void toJson(com.squareup.moshi.JsonWriter writer, @Nullable BigDecimal value) throws IOException {
                     writer.value(value.toPlainString());
                 }
             }).add(LocalDate.class, new JsonAdapter<LocalDate>() {
@@ -141,8 +152,7 @@ public class ClientsJsonProvider implements JsonProvider<Clients> {
                 public LocalDate fromJson(com.squareup.moshi.JsonReader reader) throws IOException {
                     return LocalDate.parse(reader.nextString());
                 }
-                @Override
-                public void toJson(com.squareup.moshi.JsonWriter writer, @Nullable LocalDate value) throws IOException {
+                        public void toJson(com.squareup.moshi.JsonWriter writer, @Nullable LocalDate value) throws IOException {
                     writer.value(value.toString());
                 }
             }).add(OffsetDateTime.class, new JsonAdapter<OffsetDateTime>() {
@@ -151,8 +161,7 @@ public class ClientsJsonProvider implements JsonProvider<Clients> {
                 public OffsetDateTime fromJson(com.squareup.moshi.JsonReader reader) throws IOException {
                     return OffsetDateTime.parse(reader.nextString());
                 }
-                @Override
-                public void toJson(com.squareup.moshi.JsonWriter writer, @Nullable OffsetDateTime value) throws IOException {
+                        public void toJson(com.squareup.moshi.JsonWriter writer, @Nullable OffsetDateTime value) throws IOException {
                     writer.value(value.toString());
                 }
             }).build().adapter(Clients.class);
@@ -194,6 +203,33 @@ public class ClientsJsonProvider implements JsonProvider<Clients> {
         joddTypeConverterManager.register(LocalDate.class, value -> LocalDate.parse((String)value));
         joddTypeConverterManager.register(OffsetDateTime.class, value -> OffsetDateTime.parse((String)value));
 
+    }
+
+    @Override
+    public ByteArrayBinder<Clients> sjf4jSimple() {
+        return simpleBinder;
+    }
+
+    @Override
+    public ByteArrayBinder<Clients> sjf4jJackson2() {
+        return jackson2Binder;
+    }
+
+
+    @Override
+    public ByteArrayBinder<Clients> sjf4jJackson3() {
+        return jackson3Binder;
+    }
+
+
+    @Override
+    public ByteArrayBinder<Clients> sjf4jFastjson2() {
+        return fastjson2Binder;
+    }
+
+    @Override
+    public ReaderBinder<Clients> sjf4jGson() {
+        return gsonBinder;
     }
 
     @Override
@@ -350,4 +386,45 @@ public class ClientsJsonProvider implements JsonProvider<Clients> {
                 jsonContext.writeString(value.toString());
                 return true;
             }));
+
+    @CompiledBinder(backend = Backend.SIMPLE)
+    public interface ClientsSimpleBinder extends JsonProvider.ByteArrayBinder<Clients> {
+        @Read
+        Clients read(byte[] bytes) throws IOException;
+        @Write
+        void write(Clients value, OutputStream output) throws IOException;
+    }
+
+    @CompiledBinder(backend = Backend.JACKSON2)
+    public interface ClientsJackson2Binder extends JsonProvider.ByteArrayBinder<Clients> {
+        @Read
+        Clients read(byte[] bytes) throws IOException;
+        @Write
+        void write(Clients value, OutputStream output) throws IOException;
+    }
+
+    @CompiledBinder(backend = Backend.JACKSON3)
+    public interface ClientsJackson3Binder extends JsonProvider.ByteArrayBinder<Clients> {
+        @Read
+        Clients read(byte[] bytes) throws IOException;
+        @Write
+        void write(Clients value, OutputStream output) throws IOException;
+    }
+
+    @CompiledBinder(backend = Backend.FASTJSON2)
+    public interface ClientsFastjson2Binder extends JsonProvider.ByteArrayBinder<Clients> {
+        @Read
+        Clients read(byte[] bytes) throws IOException;
+        @Write
+        void write(Clients value, OutputStream output) throws IOException;
+    }
+
+    @CompiledBinder(backend = Backend.GSON)
+    public interface ClientsGsonBinder extends JsonProvider.ReaderBinder<Clients> {
+        @Read
+        Clients read(Reader input) throws IOException;
+        @Write
+        String write(Clients value) throws IOException;
+    }
+
 }

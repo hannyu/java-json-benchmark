@@ -161,15 +161,19 @@ public abstract class JsonBench {
         return null;
     }
 
-    public Object fastjson_sjf4j() throws Exception {
+    public Object sjf4j_fastjson2() throws Exception {
         return null;
     }
 
-    public Object jackson_sjf4j() throws Exception {
+    public Object sjf4j_jackson2() throws Exception {
         return null;
     }
 
-    public Object gson_sjf4j() throws Exception {
+    public Object sjf4j_jackson3() throws Exception {
+        return null;
+    }
+
+    public Object sjf4j_gson() throws Exception {
         return null;
     }
 }

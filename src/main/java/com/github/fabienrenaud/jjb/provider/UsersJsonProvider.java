@@ -25,7 +25,15 @@ import io.quarkus.qson.generator.QsonMapper;
 import org.apache.johnzon.core.JsonProviderImpl;
 import org.apache.johnzon.mapper.Mapper;
 import org.eclipse.yasson.JsonBindingProvider;
+import org.sjf4j.CompiledInstances;
+import org.sjf4j.annotation.Backend;
+import org.sjf4j.annotation.binding.CompiledBinder;
+import org.sjf4j.annotation.binding.Read;
+import org.sjf4j.annotation.binding.Write;
 
+import java.io.IOException;
+import java.io.OutputStream;
+import java.io.Reader;
 import java.util.Collections;
 
 import jakarta.json.bind.Jsonb;
@@ -33,6 +41,12 @@ import us.hebi.quickbuf.JsonSink;
 import us.hebi.quickbuf.ProtoMessage;
 
 public class UsersJsonProvider implements JsonProvider<Users> {
+
+    private final UsersSimpleBinder simpleBinder = CompiledInstances.create(UsersSimpleBinder.class);
+    private final UsersJackson2Binder jackson2Binder = CompiledInstances.create(UsersJackson2Binder.class);
+    private final UsersJackson3Binder jackson3Binder = CompiledInstances.create(UsersJackson3Binder.class);
+    private final UsersFastjson2Binder fastjson2Binder = CompiledInstances.create(UsersFastjson2Binder.class);
+    private final UsersGsonBinder gsonBinder = CompiledInstances.create(UsersGsonBinder.class);
 
     private final Gson gson = new Gson();
     private final jakarta.json.stream.JsonGeneratorFactory jakartaJsonFactory =
@@ -88,6 +102,33 @@ public class UsersJsonProvider implements JsonProvider<Users> {
             .setReaderFactory(johnzonProvider.createReaderFactory(Collections.emptyMap()))
             .setGeneratorFactory(johnzonProvider.createGeneratorFactory(Collections.emptyMap()))
             .build();
+    }
+
+    @Override
+    public ByteArrayBinder<Users> sjf4jSimple() {
+        return simpleBinder;
+    }
+
+    @Override
+    public ByteArrayBinder<Users> sjf4jJackson2() {
+        return jackson2Binder;
+    }
+
+
+    @Override
+    public ByteArrayBinder<Users> sjf4jJackson3() {
+        return jackson3Binder;
+    }
+
+
+    @Override
+    public ByteArrayBinder<Users> sjf4jFastjson2() {
+        return fastjson2Binder;
+    }
+
+    @Override
+    public ReaderBinder<Users> sjf4jGson() {
+        return gsonBinder;
     }
 
     @Override
@@ -229,5 +270,46 @@ public class UsersJsonProvider implements JsonProvider<Users> {
             .setPrettyPrinting(false)
             .setPreserveProtoFieldNames(true)
             .setWriteEnumsAsInts(false));
+
+
+    @CompiledBinder(backend = Backend.SIMPLE)
+    public interface UsersSimpleBinder extends JsonProvider.ByteArrayBinder<Users> {
+        @Read
+        Users read(byte[] bytes) throws IOException;
+        @Write
+        void write(Users value, OutputStream output) throws IOException;
+    }
+
+    @CompiledBinder(backend = Backend.JACKSON2)
+    public interface UsersJackson2Binder extends JsonProvider.ByteArrayBinder<Users> {
+        @Read
+        Users read(byte[] bytes) throws IOException;
+        @Write
+        void write(Users value, OutputStream output) throws IOException;
+    }
+
+    @CompiledBinder(backend = Backend.JACKSON3)
+    public interface UsersJackson3Binder extends JsonProvider.ByteArrayBinder<Users> {
+        @Read
+        Users read(byte[] bytes) throws IOException;
+        @Write
+        void write(Users value, OutputStream output) throws IOException;
+    }
+
+    @CompiledBinder(backend = Backend.FASTJSON2)
+    public interface UsersFastjson2Binder extends JsonProvider.ByteArrayBinder<Users> {
+        @Read
+        Users read(byte[] bytes) throws IOException;
+        @Write
+        void write(Users value, OutputStream output) throws IOException;
+    }
+
+    @CompiledBinder(backend = Backend.GSON)
+    public interface UsersGsonBinder extends JsonProvider.ReaderBinder<Users> {
+        @Read
+        Users read(Reader input) throws IOException;
+        @Write
+        String write(Users value) throws IOException;
+    }
 
 }
