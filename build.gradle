@@ -27,7 +27,6 @@ repositories {
 ext {
     avajeJsonVersion = '3.17-RC3'
     jacksonVersion = '3.2.4'
-    jackson2Version = '2.22.4'
     dslJsonVersion = '2.0.2'
     helidonVersion = '4.5.7'
     johnzonVersion = '2.2.0'
@@ -77,8 +76,6 @@ dependencies {
     annotationProcessor "io.helidon.service:helidon-service-codegen:${helidonVersion}"
     // Jackson
     implementation "tools.jackson.core:jackson-databind:${jacksonVersion}"
-    implementation "com.fasterxml.jackson.core:jackson-databind:${jackson2Version}"
-    implementation "com.fasterxml.jackson.datatype:jackson-datatype-jsr310:${jackson2Version}"
     implementation "tools.jackson.module:jackson-module-afterburner:${jacksonVersion}"
     implementation "tools.jackson.module:jackson-module-blackbird:${jacksonVersion}"
     // avaje-jsonb-jackson and logansquare are built on Jackson 2's jackson-core (com.fasterxml.jackson)

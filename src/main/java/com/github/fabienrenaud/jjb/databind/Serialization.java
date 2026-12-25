@@ -35,13 +35,6 @@ public class Serialization extends JsonBench {
     }
 
     @Benchmark
-    public Object jackson2() throws Exception {
-        ByteArrayOutputStream baos = JsonUtils.byteArrayOutputStream();
-        JSON_SOURCE().provider().jackson2().writeValue(baos, JSON_SOURCE().nextPojo());
-        return baos;
-    }
-
-    @Benchmark
     @Override
     public Object jackson_afterburner() throws Exception {
         ByteArrayOutputStream baos = JsonUtils.byteArrayOutputStream();
