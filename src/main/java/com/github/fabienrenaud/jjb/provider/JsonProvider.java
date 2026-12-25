@@ -21,26 +21,6 @@ import us.hebi.quickbuf.ProtoMessage;
 
 public interface JsonProvider<T> {
 
-    interface ByteArrayBinder<T> {
-        T read(byte[] input) throws IOException;
-        void write(T value, OutputStream output) throws IOException;
-    }
-
-    interface ReaderBinder<T> {
-        T read(Reader input) throws IOException;
-        String write(T value) throws IOException;
-    }
-
-    ByteArrayBinder<T> sjf4jSimple();
-
-    ByteArrayBinder<T> sjf4jJackson2();
-
-    ByteArrayBinder<T> sjf4jJackson3();
-
-    ByteArrayBinder<T> sjf4jFastjson2();
-
-    ReaderBinder<T> sjf4jGson();
-
     Gson gson();
 
     ObjectMapper jackson();
@@ -92,5 +72,25 @@ public interface JsonProvider<T> {
     io.helidon.json.binding.JsonBinding helidon();
 
     WriteOptions jsonioWriteOptions();
+
+    interface ByteArrayBinder<T> {
+        T read(byte[] input) throws IOException;
+        void write(T value, OutputStream output) throws IOException;
+    }
+
+    interface ReaderBinder<T> {
+        T read(Reader input) throws IOException;
+        String write(T value) throws IOException;
+    }
+
+    ByteArrayBinder<T> sjf4jSimple();
+
+    ByteArrayBinder<T> sjf4jJackson2();
+
+    ByteArrayBinder<T> sjf4jJackson3();
+
+    ByteArrayBinder<T> sjf4jFastjson2();
+
+    ReaderBinder<T> sjf4jGson();
 
 }

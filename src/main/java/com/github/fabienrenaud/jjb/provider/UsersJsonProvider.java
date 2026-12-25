@@ -42,12 +42,6 @@ import us.hebi.quickbuf.ProtoMessage;
 
 public class UsersJsonProvider implements JsonProvider<Users> {
 
-    private final UsersSimpleBinder simpleBinder = CompiledInstances.create(UsersSimpleBinder.class);
-    private final UsersJackson2Binder jackson2Binder = CompiledInstances.create(UsersJackson2Binder.class);
-    private final UsersJackson3Binder jackson3Binder = CompiledInstances.create(UsersJackson3Binder.class);
-    private final UsersFastjson2Binder fastjson2Binder = CompiledInstances.create(UsersFastjson2Binder.class);
-    private final UsersGsonBinder gsonBinder = CompiledInstances.create(UsersGsonBinder.class);
-
     private final Gson gson = new Gson();
     private final jakarta.json.stream.JsonGeneratorFactory jakartaJsonFactory =
             JsonUtils.JAKARTA_JSON_PROVIDER.createGeneratorFactory(null);
@@ -102,33 +96,6 @@ public class UsersJsonProvider implements JsonProvider<Users> {
             .setReaderFactory(johnzonProvider.createReaderFactory(Collections.emptyMap()))
             .setGeneratorFactory(johnzonProvider.createGeneratorFactory(Collections.emptyMap()))
             .build();
-    }
-
-    @Override
-    public ByteArrayBinder<Users> sjf4jSimple() {
-        return simpleBinder;
-    }
-
-    @Override
-    public ByteArrayBinder<Users> sjf4jJackson2() {
-        return jackson2Binder;
-    }
-
-
-    @Override
-    public ByteArrayBinder<Users> sjf4jJackson3() {
-        return jackson3Binder;
-    }
-
-
-    @Override
-    public ByteArrayBinder<Users> sjf4jFastjson2() {
-        return fastjson2Binder;
-    }
-
-    @Override
-    public ReaderBinder<Users> sjf4jGson() {
-        return gsonBinder;
     }
 
     @Override
@@ -271,6 +238,37 @@ public class UsersJsonProvider implements JsonProvider<Users> {
             .setPreserveProtoFieldNames(true)
             .setWriteEnumsAsInts(false));
 
+
+    private final UsersSimpleBinder simpleBinder = CompiledInstances.create(UsersSimpleBinder.class);
+    private final UsersJackson2Binder jackson2Binder = CompiledInstances.create(UsersJackson2Binder.class);
+    private final UsersJackson3Binder jackson3Binder = CompiledInstances.create(UsersJackson3Binder.class);
+    private final UsersFastjson2Binder fastjson2Binder = CompiledInstances.create(UsersFastjson2Binder.class);
+    private final UsersGsonBinder gsonBinder = CompiledInstances.create(UsersGsonBinder.class);
+
+    @Override
+    public ByteArrayBinder<Users> sjf4jSimple() {
+        return simpleBinder;
+    }
+
+    @Override
+    public ByteArrayBinder<Users> sjf4jJackson2() {
+        return jackson2Binder;
+    }
+
+    @Override
+    public ByteArrayBinder<Users> sjf4jJackson3() {
+        return jackson3Binder;
+    }
+
+    @Override
+    public ByteArrayBinder<Users> sjf4jFastjson2() {
+        return fastjson2Binder;
+    }
+
+    @Override
+    public ReaderBinder<Users> sjf4jGson() {
+        return gsonBinder;
+    }
 
     @CompiledBinder(backend = Backend.SIMPLE)
     public interface UsersSimpleBinder extends JsonProvider.ByteArrayBinder<Users> {
